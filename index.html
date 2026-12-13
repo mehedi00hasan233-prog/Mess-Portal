@@ -1,0 +1,3560 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mess Portal</title>
+<meta name="claude:search" content="A shared mess (hostel meal) management portal in Bangla and English. Members log in to track daily meals, deposits and bazar purchases, view the menu and messages, and an admin manages members, menu and records. Fresh green and turmeric gold, soft rounded cards, with light and dark themes. Similar to a meal-sharing or expense tracker app.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* =====================================================================
+   Mess Portal — "Sobuj & Holud" design
+   Fresh emerald green + turmeric gold, soft layered cards, roomy spacing.
+   Only the look changed. Every class name and CSS variable name used by
+   the JavaScript is still here.
+   ===================================================================== */
+
+/* ---------- Design tokens (light) ---------- */
+:root {
+  --bg: #f2f5f0;
+  --card: #ffffff;
+  --field: #f6f8f5;
+  --ink: #14231c;
+  --mute: #5b6e64;
+  --line: #e0e8df;
+  --pri: #0c7a55;
+  --pri-2: #0a5f43;
+  --on: #ffffff;
+  --gold: #f5a524;
+  --bad: #d13b34;
+  --ok: #12864f;
+  --soft: #e5f1ea;
+  --hi-bg: rgba(79, 70, 229, 0.12);
+  --hi-ink: #3730a3;
+  --hero-1: #0a5f43;
+  --hero-2: #12926a;
+  --amber-ink: #9a6700;
+  --sh-sm: 0 1px 2px rgba(20, 35, 28, 0.06), 0 4px 14px rgba(20, 35, 28, 0.05);
+  --sh-md: 0 2px 4px rgba(20, 35, 28, 0.06), 0 14px 34px rgba(20, 35, 28, 0.10);
+  --r-lg: 20px;
+  --r-md: 14px;
+  --r-sm: 10px;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* ---------- Design tokens (dark, follows the phone/system setting) ---------- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0c1411;
+    --card: #15211b;
+    --field: #0f1a15;
+    --ink: #e8f1ec;
+    --mute: #97aca2;
+    --line: #25362d;
+    --pri: #3ecf94;
+    --pri-2: #2fb480;
+    --on: #04150d;
+    --gold: #f5b333;
+    --bad: #ff8a80;
+    --ok: #5fdc98;
+    --soft: #1b2d24;
+    --hi-bg: #252354;
+    --hi-ink: #a5b4fc;
+    --hero-1: #0d4d38;
+    --hero-2: #137a58;
+    --amber-ink: #f5b333;
+    --sh-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 14px rgba(0, 0, 0, 0.25);
+    --sh-md: 0 2px 4px rgba(0, 0, 0, 0.4), 0 14px 34px rgba(0, 0, 0, 0.4);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0c1411;
+  --card: #15211b;
+  --field: #0f1a15;
+  --ink: #e8f1ec;
+  --mute: #97aca2;
+  --line: #25362d;
+  --pri: #3ecf94;
+  --pri-2: #2fb480;
+  --on: #04150d;
+  --gold: #f5b333;
+  --bad: #ff8a80;
+  --ok: #5fdc98;
+  --soft: #1b2d24;
+  --hi-bg: #252354;
+  --hi-ink: #a5b4fc;
+  --hero-1: #0d4d38;
+  --hero-2: #137a58;
+  --amber-ink: #f5b333;
+  --sh-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 14px rgba(0, 0, 0, 0.25);
+  --sh-md: 0 2px 4px rgba(0, 0, 0, 0.4), 0 14px 34px rgba(0, 0, 0, 0.4);
+}
+
+/* ---------- Base ---------- */
+* { box-sizing: border-box; }
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+body {
+  margin: 0;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(620px 300px at 100% 0, color-mix(in srgb, var(--pri) 13%, transparent), transparent 72%),
+    radial-gradient(460px 240px at 0 0, color-mix(in srgb, var(--gold) 11%, transparent), transparent 72%);
+  background-repeat: no-repeat;
+  color: var(--ink);
+  font-family: 'Plus Jakarta Sans', 'Hind Siliguri', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 1180px; margin: 0 auto; padding: 18px 16px 64px; }
+h1 { font-size: clamp(24px, 4.6vw, 34px); line-height: 1.25; margin: 0 0 8px; font-weight: 800; letter-spacing: -0.015em; }
+h2 { font-size: 19px; line-height: 1.3; margin: 26px 0 12px; font-weight: 700; letter-spacing: -0.01em; }
+p { margin: 0 0 12px; color: var(--mute); }
+b, strong { font-weight: 700; }
+
+/* ---------- Top bar ---------- */
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+  background: color-mix(in srgb, var(--card) 86%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-sm);
+}
+@media (min-width: 720px) {
+  .bar { position: sticky; top: 8px; z-index: 20; }
+}
+.brand { font-weight: 800; font-size: 19px; letter-spacing: -0.01em; line-height: 1.25; }
+.brand small { display: block; font-weight: 500; font-size: 12.5px; color: var(--mute); letter-spacing: 0; margin-top: 2px; }
+
+/* ---------- Login / centered panels ---------- */
+.panel {
+  position: relative;
+  overflow: hidden;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  padding: 30px 26px 26px;
+  max-width: 480px;
+  margin: 5vh auto 0;
+  box-shadow: var(--sh-md);
+}
+.panel::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 6px;
+  background: linear-gradient(90deg, var(--pri), var(--gold));
+}
+
+/* ---------- Forms ---------- */
+label { display: block; font-weight: 600; margin: 14px 0 6px; font-size: 14.5px; color: var(--ink); }
+input, select, textarea {
+  width: 100%;
+  font: inherit;
+  color: var(--ink);
+  background: var(--field);
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 10px 13px;
+  transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
+}
+input::placeholder, textarea::placeholder { color: color-mix(in srgb, var(--mute) 70%, transparent); }
+input:hover, select:hover, textarea:hover { border-color: color-mix(in srgb, var(--pri) 35%, var(--line)); }
+textarea { min-height: 96px; resize: vertical; }
+input:focus, select:focus, textarea:focus {
+  outline: 2px solid transparent;
+  border-color: var(--pri);
+  background: var(--card);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--pri) 22%, transparent);
+}
+button:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--gold) 80%, transparent);
+  outline-offset: 2px;
+}
+
+/* ---------- Buttons ---------- */
+button {
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+  border-radius: var(--r-md);
+  border: 1.5px solid var(--pri);
+  background: var(--pri);
+  color: var(--on);
+  padding: 9px 18px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 8px 16px -8px color-mix(in srgb, var(--pri) 75%, transparent);
+  transition: background .15s ease, border-color .15s ease, color .15s ease, transform .08s ease, filter .15s ease;
+}
+button:hover:not(:disabled) { filter: brightness(1.07); }
+button:active:not(:disabled) { transform: translateY(1px); }
+button.ghost {
+  background: transparent;
+  color: var(--pri);
+  border-color: color-mix(in srgb, var(--pri) 40%, var(--line));
+  box-shadow: none;
+}
+button.ghost:hover:not(:disabled) { background: var(--soft); filter: none; }
+button.bad {
+  background: transparent;
+  color: var(--bad);
+  border-color: color-mix(in srgb, var(--bad) 45%, var(--line));
+  box-shadow: none;
+}
+button.bad:hover:not(:disabled) { background: color-mix(in srgb, var(--bad) 10%, transparent); filter: none; }
+button.sm { padding: 4px 12px; border-radius: var(--r-sm); }
+button.full { width: 100%; margin-top: 18px; padding: 12px 18px; font-size: 16px; }
+button:disabled, select:disabled, input:disabled { opacity: 0.45; cursor: not-allowed; }
+.bar button { padding: 7px 14px; font-size: 14.5px; }
+
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.row > input, .row > select { flex: 1; min-width: 120px; width: auto; }
+.err { color: var(--bad); font-weight: 600; min-height: 24px; margin-top: 8px; font-size: 14.5px; }
+.hint {
+  font-size: 14px;
+  background: var(--soft);
+  padding: 10px 14px;
+  border-radius: var(--r-md);
+  color: var(--mute);
+  margin-top: 16px;
+}
+
+/* ---------- Language switcher ---------- */
+.lang-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 96px;
+  background: var(--card);
+  color: var(--ink);
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  flex: none;
+  box-shadow: none;
+  transition: border-color .15s ease, background .15s ease;
+}
+.lang-btn:hover { border-color: var(--pri); background: var(--soft); }
+.lang-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.22);
+  flex: none;
+}
+
+/* ---------- Dashboard hero (profile) ---------- */
+.me { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 22px; }
+.av-col { display: flex; flex-direction: column; align-items: center; gap: 10px; flex: none; }
+.av {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--pri-2), var(--pri));
+  color: var(--on);
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+  font-weight: 700;
+  flex: none;
+}
+.av.s { width: 48px; height: 48px; font-size: 19px; }
+.me .av {
+  width: 80px;
+  height: 80px;
+  border-radius: 24px;
+  font-size: 31px;
+  overflow: hidden;
+  box-shadow: 0 0 0 3px var(--card), 0 0 0 6px var(--gold);
+}
+img.av { object-fit: cover; }
+
+/* the big green card on the dashboard (direct child of the page) */
+#app > .me {
+  padding: 22px;
+  border-radius: 28px;
+  background:
+    radial-gradient(320px 180px at 100% 0, rgba(245, 165, 36, 0.35), transparent 70%),
+    linear-gradient(135deg, var(--hero-1), var(--hero-2));
+  color: #ffffff;
+  box-shadow: var(--sh-md);
+}
+#app > .me .av { box-shadow: 0 0 0 3px var(--hero-1), 0 0 0 6px var(--gold); }
+#app > .me h1 { color: #ffffff; margin-bottom: 4px; }
+#app > .me p { color: rgba(255, 255, 255, 0.82); }
+#app > .me button.ghost {
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.45);
+}
+#app > .me button.ghost:hover:not(:disabled) { background: rgba(255, 255, 255, 0.16); }
+
+/* ---------- Dashboard stat cards ---------- */
+.tickets { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 24px; }
+.t {
+  position: relative;
+  overflow: hidden;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 16px 18px 16px 24px;
+  box-shadow: var(--sh-sm);
+}
+.t::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  background: var(--gold);
+}
+.t:nth-child(2)::before { background: var(--pri); }
+.t:nth-child(3)::before { background: #6366f1; }
+.t span { color: var(--mute); font-size: 14.5px; font-weight: 500; }
+.t b { display: block; font-size: 30px; line-height: 1.25; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.t .chip { margin-top: 4px; font-size: 12px; }
+
+/* ---------- Member rows / meters ---------- */
+.mem {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 12px 18px;
+  margin-bottom: 10px;
+  box-shadow: var(--sh-sm);
+}
+.mem .nm { flex: 1; min-width: 0; }
+.meter { height: 9px; background: var(--soft); border-radius: 999px; margin-top: 8px; overflow: hidden; }
+.meter i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--pri), var(--gold)); }
+
+/* ---------- Tables ---------- */
+.tw {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  background-color: var(--card);
+  background-image:
+    linear-gradient(to right, var(--card) 30%, transparent),
+    linear-gradient(to left, var(--card) 30%, transparent),
+    radial-gradient(farthest-side at 0 50%, color-mix(in srgb, var(--ink) 24%, transparent), transparent),
+    radial-gradient(farthest-side at 100% 50%, color-mix(in srgb, var(--ink) 24%, transparent), transparent);
+  background-position: left center, right center, left center, right center;
+  background-size: 40px 100%, 40px 100%, 12px 100%, 12px 100%;
+  background-repeat: no-repeat;
+  background-attachment: local, local, scroll, scroll;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  margin-bottom: 20px;
+  box-shadow: var(--sh-sm);
+}
+table { border-collapse: collapse; width: 100%; min-width: 560px; }
+th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: middle; font-variant-numeric: tabular-nums; }
+th { font-size: 13.5px; color: var(--mute); font-weight: 600; background: color-mix(in srgb, var(--soft) 60%, var(--card)); white-space: nowrap; }
+td input { padding: 6px 9px; min-width: 70px; border-radius: var(--r-sm); }
+tr:last-child td { border-bottom: 0; }
+table:not(.aud):not(.mtx-table) tbody tr:hover td { background: color-mix(in srgb, var(--soft) 45%, transparent); }
+
+/* ---------- Tags, tabs, chips ---------- */
+.tag {
+  display: inline-block;
+  background: var(--gold);
+  color: #2b2000;
+  border-radius: 999px;
+  padding: 0 10px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.tabs {
+  position: relative;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 4px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  cursor: grab;
+  margin-bottom: 20px;
+  padding: 5px;
+  border-radius: 16px;
+  background-color: var(--soft);
+  /* soft shadows on the left/right edge show there is more to swipe */
+  background-image:
+    linear-gradient(to right, var(--soft) 30%, transparent),
+    linear-gradient(to left, var(--soft) 30%, transparent),
+    radial-gradient(farthest-side at 0 50%, color-mix(in srgb, var(--ink) 26%, transparent), transparent),
+    radial-gradient(farthest-side at 100% 50%, color-mix(in srgb, var(--ink) 26%, transparent), transparent);
+  background-position: left center, right center, left center, right center;
+  background-size: 36px 100%, 36px 100%, 12px 100%, 12px 100%;
+  background-repeat: no-repeat;
+  background-attachment: local, local, scroll, scroll;
+}
+.tabs.dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; }
+.tabs button {
+  flex: none;
+  background: transparent;
+  color: var(--mute);
+  border: 0;
+  border-radius: 11px;
+  padding: 8px 16px;
+  white-space: nowrap;
+  box-shadow: none;
+}
+.tabs button:hover:not(:disabled) { color: var(--ink); filter: none; }
+.tabs button.on { background: var(--card); color: var(--pri); box-shadow: var(--sh-sm); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.chips button {
+  padding: 4px 14px;
+  font-size: 14px;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  border-color: var(--line);
+  box-shadow: none;
+}
+.chips button:hover:not(:disabled) { border-color: var(--pri); filter: none; }
+.chips button.on { background: var(--pri); color: var(--on); border-color: var(--pri); }
+
+.ok { color: var(--ok); font-weight: 600; }
+.no { color: var(--bad); font-weight: 600; }
+.box {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 18px;
+  margin-bottom: 18px;
+  box-shadow: var(--sh-sm);
+}
+.mhead { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.panel-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.panel-top h1 { margin: 0; flex: 1; min-width: 0; }
+.panel-top .lang-btn { margin-top: 2px; }
+
+/* ---------- Daily menu ---------- */
+.menus {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.menus div {
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-left: 6px solid var(--gold);
+  border-radius: var(--r-md);
+  padding: 11px 14px;
+}
+.menus small { display: block; color: var(--mute); font-weight: 600; font-size: 13px; }
+
+/* ---------- Member cards ---------- */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 16px; margin-bottom: 24px; }
+.mc {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 16px;
+  box-shadow: var(--sh-sm);
+}
+.mc.blk-card {
+  border-color: color-mix(in srgb, var(--bad) 55%, var(--line));
+  background: color-mix(in srgb, var(--bad) 5%, var(--card));
+}
+.mc .top { display: flex; gap: 14px; align-items: center; }
+.ph {
+  width: 84px;
+  height: 84px;
+  border-radius: 22px;
+  flex: none;
+  border: 0;
+  padding: 0;
+  background: linear-gradient(135deg, var(--pri-2), var(--pri));
+  color: var(--on);
+  font-size: 32px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow: 0 0 0 3px var(--card), 0 0 0 5px var(--line);
+}
+.ph img { width: 100%; height: 100%; object-fit: cover; }
+.mc .tk {
+  margin-top: 14px;
+  background: var(--soft);
+  border: 0;
+  border-radius: var(--r-md);
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.mc .tk b { font-size: 30px; line-height: 1.1; font-weight: 800; letter-spacing: -0.02em; color: var(--pri); display: block; }
+.mc .tk small { display: block; color: var(--mute); font-size: 13px; font-weight: 600; }
+
+/* ---------- Leaderboard ---------- */
+.lb {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 11px 16px;
+  margin-bottom: 8px;
+  box-shadow: var(--sh-sm);
+}
+.champ {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--gold) 24%, var(--card)), var(--card) 75%);
+  border: 1.5px solid color-mix(in srgb, var(--gold) 65%, var(--line));
+  border-radius: var(--r-lg);
+  padding: 16px;
+  margin: 14px 0 12px;
+}
+
+/* ---------- Pop-up dialogs ---------- */
+.ov {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 16, 11, 0.58);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  display: grid;
+  place-items: center;
+  padding: max(16px, env(safe-area-inset-top, 0px)) 16px max(16px, env(safe-area-inset-bottom, 0px));
+  z-index: 50;
+  overflow: auto;
+}
+.dlg {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 22px;
+  max-width: 440px;
+  width: 100%;
+  max-height: 92vh;
+  overflow: auto;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+}
+
+/* ---------- Meal history matrix ---------- */
+.mtx-table { min-width: 740px; }
+.mtx-table th, .mtx-table td { padding: 12px 14px; text-align: center; }
+.mtx-table th:first-child, .mtx-table td:first-child { text-align: left; font-weight: 600; min-width: 170px; }
+.mtx-table th { font-size: 13.5px; letter-spacing: 0; font-weight: 700; }
+.mtx-hi { background: var(--hi-bg); color: var(--hi-ink) !important; font-weight: 700; }
+.mtx-tot { color: var(--amber-ink); font-weight: 800; font-size: 16px; }
+.mtx-daytot td { border-top: 2px solid var(--line); font-weight: 700; background: var(--soft); }
+.mtx-dayval { color: var(--ok); font-weight: 700; }
+.h-badge { color: var(--bad); font-weight: 700; }
+
+.slot-btn {
+  padding: 5px 14px;
+  font-size: 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: none;
+}
+.slot-btn:hover:not(:disabled) { border-color: var(--pri); filter: none; }
+.slot-btn.on { background: var(--pri); color: var(--on); border-color: var(--pri); }
+
+.inner { background: var(--field); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 14px 18px; }
+.srow { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; }
+.srow.tot { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 12px; font-weight: 700; }
+.srow .pri, .srow .ok, .srow .no, .srow .amb { font-weight: 700; }
+.srow .pri { color: var(--pri); }
+.amb { color: var(--amber-ink); }
+
+.pill {
+  border: 1px solid var(--line);
+  background: var(--field);
+  color: var(--mute);
+  border-radius: 999px;
+  padding: 2px 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.chip { display: inline-block; padding: 2px 9px; border-radius: 999px; font-weight: 700; font-size: 12px; }
+.okc { background: color-mix(in srgb, var(--ok) 15%, transparent); color: var(--ok); }
+.noc { background: color-mix(in srgb, var(--bad) 14%, transparent); color: var(--bad); }
+.warnc { background: color-mix(in srgb, var(--gold) 26%, transparent); color: var(--amber-ink); }
+
+/* ---------- Audit ledger (always dark, now green-black to match the brand) ---------- */
+.ledger-box {
+  --led-bg: #0e1b16;
+  --led-head: #15281f;
+  --led-row: #101f19;
+  --led-alt: #142a21;
+  --led-line: #243a2f;
+  --led-ink: #eef6f1;
+  --led-mute: #9bb2a6;
+  --led-input: #0a1510;
+  --led-input-line: #2c4639;
+  --led-hover: #1a3428;
+  --led-strong: #2f5242;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--led-bg);
+  border-color: var(--led-line);
+  color: var(--led-ink);
+  box-shadow: var(--sh-md);
+}
+.ledger-head { padding: 16px 20px; background: var(--led-bg); border-bottom: 1px solid var(--led-line); gap: 12px; }
+.ledger-title {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--led-ink);
+}
+.ledger-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  background: rgba(16, 185, 129, 0.18);
+  color: #34d399;
+  flex: none;
+}
+.btn-pdf {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: #16a34a;
+  border: 1px solid #22c55e;
+  color: #ffffff;
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 13.5px;
+  line-height: 1.2;
+  box-shadow: none;
+}
+.btn-pdf:hover:not(:disabled) { background: #15803d; border-color: #4ade80; filter: none; }
+.btn-recalc {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--led-head);
+  border: 1px solid var(--led-strong);
+  color: #e6f0ea;
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 13.5px;
+  line-height: 1.2;
+  box-shadow: none;
+}
+.btn-recalc:hover:not(:disabled) { background: var(--led-hover); border-color: #3f6b57; filter: none; }
+.ledger-box .ledger-fit { width: 100%; overflow-x: auto; background: var(--led-bg); border: 0; border-radius: 0; margin: 0; box-shadow: none; }
+.tw tr.today td { background: color-mix(in srgb, var(--gold) 22%, transparent); }
+
+.aud {
+  width: 100%;
+  min-width: 820px;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--led-ink);
+}
+.aud col.c-mem { width: 11.5%; }
+.aud col.c-home { width: 10.5%; }
+.aud col.c-actd { width: 6.2%; }
+.aud col.c-req { width: 6.2%; }
+.aud col.c-buwa { width: 6.2%; }
+.aud col.c-tgt { width: 7.2%; }
+.aud col.c-eat { width: 6.6%; }
+.aud col.c-st { width: 9.6%; }
+.aud col.c-bil { width: 7.2%; }
+.aud col.c-cost { width: 7.4%; }
+.aud col.c-ext { width: 6.6%; }
+.aud col.c-dep { width: 7.2%; }
+.aud col.c-bal { width: 11.7%; }
+.aud th {
+  padding: 11px 3px;
+  text-align: center;
+  font-size: 10px;
+  letter-spacing: 0.01em;
+  color: var(--led-mute);
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  background: var(--led-head);
+  border-bottom: 1px solid var(--led-line);
+}
+.aud td {
+  padding: 10px 3px;
+  text-align: center;
+  border-top: 1px solid var(--led-line);
+  border-bottom: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  vertical-align: middle;
+  background: var(--led-row);
+  color: var(--led-ink);
+}
+.aud tbody tr:nth-child(even) td { background: var(--led-alt); }
+.aud tbody tr:first-child td, .aud tbody tr:first-child td.mem { border-top: 0; }
+.aud tbody tr { transition: background .15s ease; }
+.aud tbody tr:hover td { background: var(--led-hover); }
+.aud th.mem, .aud td.mem {
+  display: table-cell;
+  margin: 0;
+  gap: 0;
+  border-radius: 0;
+  box-shadow: none;
+  border: 0;
+  border-top: 1px solid var(--led-line);
+  text-align: left;
+  padding-left: 10px;
+  padding-right: 4px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--led-ink);
+}
+.aud th.mem { border-top: 0; border-bottom: 1px solid var(--led-line); }
+.aud td.mem small { display: block; font-weight: 500; color: var(--led-mute); font-size: 10.5px; margin-top: 2px; }
+.aud .tgt { background: rgba(59, 130, 246, 0.12) !important; }
+.aud thead th.tgt { background: rgba(59, 130, 246, 0.2) !important; color: #93c5fd; }
+.aud td.tgt { color: #60a5fa !important; font-weight: 700; }
+.aud .eat { font-weight: 700; color: var(--led-ink); }
+.aud .bil { color: #34d399 !important; font-weight: 700; }
+.aud .home-cell { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.aud .home-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #1a2d23;
+  border: 1px solid var(--led-strong);
+  color: #fbbf24;
+  font-weight: 700;
+  font-size: 12px;
+}
+.aud .abs {
+  width: 34px;
+  min-width: 0;
+  text-align: center;
+  font-weight: 700;
+  padding: 2px 2px;
+  border-radius: 6px;
+  font-size: 11px;
+  background: var(--led-input);
+  border: 1px solid var(--led-input-line);
+  color: var(--led-ink);
+}
+.aud .depbox {
+  width: 100%;
+  max-width: 68px;
+  min-width: 0;
+  padding: 4px 4px;
+  border-radius: 7px;
+  background: var(--led-input);
+  border: 1px solid var(--led-input-line);
+  color: #38bdf8;
+  font-weight: 700;
+  font-size: 11.5px;
+  transition: border-color .15s ease, background .15s ease;
+}
+.aud .depbox:hover:not(:disabled) { border-color: #38bdf8; background: var(--led-hover); }
+.aud tfoot td {
+  font-weight: 700;
+  background: var(--led-head) !important;
+  border-top: 2px solid var(--led-strong);
+  border-bottom: 0;
+  color: var(--led-ink);
+  padding: 11px 3px;
+  font-size: 11.5px;
+}
+.aud tfoot td.mem { color: var(--led-ink); }
+.aud .bal-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  padding: 3px 7px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 10px;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  border: 1px solid transparent;
+}
+.aud .bal-chip.okc { background: rgba(16, 185, 129, 0.16); color: #34d399; border-color: rgba(16, 185, 129, 0.34); }
+.aud .bal-chip.noc { background: rgba(244, 63, 94, 0.16); color: #fb7185; border-color: rgba(244, 63, 94, 0.34); }
+.aud .st-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  gap: 2px;
+  padding: 3px 6px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 10px;
+  line-height: 1.2;
+  border: 1px solid transparent;
+}
+.aud .st-chip.okc { background: rgba(16, 185, 129, 0.16); color: #34d399; border-color: rgba(16, 185, 129, 0.32); }
+.aud .st-chip.noc { background: rgba(244, 63, 94, 0.16); color: #fb7185; border-color: rgba(244, 63, 94, 0.32); }
+.aud .absx {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 10px;
+  color: var(--led-mute);
+  white-space: nowrap;
+}
+
+/* ---------- Misc ---------- */
+.dl { background: var(--ok); border-color: var(--ok); color: var(--on); }
+.row > button.sm { font-size: 14px; padding: 5px 13px; }
+.req-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-left: 6px solid var(--gold);
+  border-radius: var(--r-md);
+  padding: 13px 16px;
+  margin-top: 10px;
+}
+.perm-box {
+  background: var(--soft);
+  border: 1.5px solid color-mix(in srgb, var(--pri) 60%, var(--line));
+  border-radius: var(--r-md);
+  padding: 13px 16px;
+  margin: 12px 0;
+  font-size: 14.5px;
+}
+.lock-banner {
+  background: color-mix(in srgb, var(--bad) 10%, var(--card));
+  border: 1.5px solid color-mix(in srgb, var(--bad) 70%, var(--line));
+  border-radius: var(--r-lg);
+  padding: 16px;
+  margin: 14px 0;
+}
+.lock-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: color-mix(in srgb, var(--bad) 15%, transparent);
+  color: var(--bad);
+  border-radius: 999px;
+  padding: 3px 13px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* ---------- Messages ---------- */
+.msg { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--line); }
+.msg:first-child { border-top: 0; }
+.msg .av { width: 38px; height: 38px; font-size: 15px; }
+.msg .bd { flex: 1; min-width: 0; }
+.msg .tx { white-space: pre-wrap; overflow-wrap: anywhere; }
+.ic { position: relative; display: inline-flex; align-items: center; padding: 6px 12px; }
+.bdg {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  background: var(--bad);
+  color: #ffffff;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  min-width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  padding: 0 4px;
+  box-shadow: 0 0 0 2px var(--card);
+}
+.pp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 3px 14px 3px 4px;
+  font-size: 14px;
+}
+.pp .av { width: 26px; height: 26px; font-size: 12px; }
+
+/* ---------- Dropdown menu ---------- */
+.kb { position: relative; display: inline-block; }
+.kmenu {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 8px);
+  z-index: 30;
+  min-width: 230px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 6px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.24);
+}
+.kmenu button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  color: var(--ink);
+  border: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  box-shadow: none;
+}
+.kmenu button:hover { background: var(--soft); filter: none; }
+
+/* ---------- Small screens ---------- */
+@media (max-width: 560px) {
+  .wrap { padding: 12px 12px 48px; }
+  .panel { padding: 26px 18px 20px; border-radius: 22px; }
+  #app > .me { padding: 16px; border-radius: 24px; gap: 14px; }
+  .me .av { width: 68px; height: 68px; font-size: 26px; border-radius: 20px; }
+  .t b { font-size: 26px; }
+  .tabs button { padding: 8px 13px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}
+
+/* =====================================================================
+   PHONE & TOUCH FRIENDLY
+   ===================================================================== */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+button, .lang-btn, .tabs button, .chips button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.wrap {
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.me > div { min-width: 0; overflow-wrap: anywhere; }
+.kmenu { max-width: calc(100vw - 32px); }
+.tabs, .tabs button { touch-action: pan-x pan-y; }
+input[type="date"], input[type="month"] { min-height: 46px; }
+/* page behind an open pop-up must not scroll */
+html:has(.ov), body:has(.ov) { overflow: hidden; }
+.ov { overscroll-behavior: contain; }
+
+/* Fingers, not mouse pointers: bigger tap targets, no iOS zoom-on-focus */
+@media (pointer: coarse) {
+  .tabs { scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  button { min-height: 44px; }
+  button.sm, .row > button.sm, .bar button, .lang-btn, .chips button, .slot-btn { min-height: 40px; }
+  input, select, textarea { min-height: 46px; font-size: 16px !important; }
+  textarea { min-height: 96px; }
+  .aud { min-width: 980px; }
+  .aud .abs, .aud .depbox { min-height: 38px; font-size: 16px !important; }
+  .aud .abs { width: 44px; }
+  .aud .depbox { max-width: 84px; }
+  .kmenu button { min-height: 46px; }
+  button:hover:not(:disabled) { filter: none; }
+}
+
+/* Tablet & phone */
+@media (max-width: 760px) {
+  .mtx-table { min-width: 620px; }
+  .mtx-table th, .mtx-table td { padding: 10px 8px; }
+  .mtx-table th:first-child, .mtx-table td:first-child {
+    min-width: 112px;
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--card);
+    box-shadow: 1px 0 0 var(--line);
+  }
+  .mtx-table th:first-child { background: color-mix(in srgb, var(--soft) 60%, var(--card)); }
+  .mtx-table .mtx-daytot td:first-child { background: var(--soft); }
+  .mtx-table tr.today td:first-child { background: color-mix(in srgb, var(--gold) 22%, var(--card)); }
+  .aud th.mem, .aud td.mem { position: sticky; left: 0; z-index: 2; box-shadow: 1px 0 0 var(--led-line); }
+  .aud th.mem { background: var(--led-head); }
+}
+
+/* Phone */
+@media (max-width: 560px) {
+  h2 { font-size: 18px; margin-top: 22px; }
+  .bar { padding: 10px 12px; gap: 8px; margin-bottom: 14px; border-radius: 18px; }
+  .bar .row { gap: 8px; }
+  .bar button { padding: 6px 12px; font-size: 14px; }
+  .box { padding: 14px; }
+  .mem { padding: 10px 14px; gap: 12px; }
+  .row > input, .row > select { flex: 1 1 100%; }
+  th, td { padding: 10px 10px; }
+  /* pop-ups slide up from the bottom, thumb-reachable */
+  .ov { place-items: end center; padding: 0; }
+  .dlg {
+    max-width: none;
+    max-height: 90vh;
+    max-height: 90dvh;
+    border-radius: 26px 26px 0 0;
+    border-bottom: 0;
+    padding: 20px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+  }
+}
+@media (max-width: 360px) {
+  .wrap { padding-left: 10px; padding-right: 10px; }
+  h1 { font-size: 23px; }
+  .t b { font-size: 24px; }
+  .mc .tk b { font-size: 26px; }
+}
+
+/* ---------- Print ---------- */
+@media print {
+  .bar, .tabs, .row, .btn-pdf, .btn-recalc, .lang-btn, .dl { display: none !important; }
+  body { background: #fff; color: #000; }
+  .wrap { max-width: none; padding: 0; }
+  .box, .tw, .tickets, .t { break-inside: avoid; box-shadow: none; }
+  #app > .me { background: none; color: #000; box-shadow: none; padding: 0; }
+  #app > .me h1, #app > .me p { color: #000; }
+}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+// Days of week & bilingual common market bajar items
+var DAYS = ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+var COMMON_ITEMS = [
+  { en: 'Rice', bn: 'চাল' },
+  { en: 'Chicken', bn: 'মুরগির মাংস' },
+  { en: 'Fish', bn: 'মাছ' },
+  { en: 'Egg', bn: 'ডিম' },
+  { en: 'Oil', bn: 'তেল' },
+  { en: 'Lentils', bn: 'ডাল' },
+  { en: 'Potato', bn: 'আলু' },
+  { en: 'Vegetables', bn: 'সবজি' },
+  { en: 'Onion', bn: 'পেঁয়াজ' },
+  { en: 'Ginger', bn: 'আদা' },
+  { en: 'Garlic', bn: 'রসুন' },
+  { en: 'Chili Powder', bn: 'মরিচের গুঁড়া' },
+  { en: 'Turmeric Powder', bn: 'হলুদের গুঁড়া' },
+  { en: 'Coriander Powder', bn: 'ধনিয়া গুঁড়া' },
+  { en: 'Cumin Powder', bn: 'জিরা গুঁড়া' },
+  { en: 'Garam Masala Powder', bn: 'গরম মসলা গুঁড়া' },
+  { en: 'Whole Garam Masala', bn: 'আস্ত গরম মসলা' }
+];
+var COMMON = COMMON_ITEMS.map(function(x) { return x.en; });
+var ITEM_BN_MAP = {};
+COMMON_ITEMS.forEach(function(x) { ITEM_BN_MAP[x.en.toLowerCase()] = x.bn; });
+
+function itemLabel(name) {
+  var raw = String(name || '');
+  if (LANG === 'bn') {
+    var found = ITEM_BN_MAP[raw.trim().toLowerCase()];
+    if (found) return found;
+  }
+  return raw;
+}
+
+// Language persistence under 'mess_lang'
+var LANG = 'en';
+try {
+  var savedLang = localStorage.getItem('mess_lang');
+  if (savedLang === 'bn' || savedLang === 'en') LANG = savedLang;
+} catch (e) {}
+
+var I18N = {
+  en: {
+    title: 'Mess Portal',
+    toggleLang: 'বাংলা',
+    messId: 'Mess ID',
+    uniqueId: 'Unique ID',
+    email: 'Email',
+    emailPh: 'name@example.com',
+    password: 'Password',
+    enter: 'Enter',
+    createMess: 'Create a new mess',
+    goBack: 'Go back',
+    logout: 'Log out',
+    dashboard: 'Dashboard',
+    messages: 'Messages',
+    adminMode: 'Admin mode',
+    more: 'More',
+    otherMembersMeals: 'Other members\u2019 meals',
+    menuList: 'Menu list',
+    bajarList: 'Bajar list',
+    welcomeTitle: 'Welcome to Mess Portal',
+    welcomeSub: 'Mess accounts, meals and menu in one place.',
+    loginHint: 'Enter your Mess ID, Email, and Password. New users verify their email via EmailJS first and stay in a locked profile until the mess admin approves.<br>Demo: Mess ID <b>demo</b>, Email <b>rahim@mess.local</b> (password <b>1234</b>) or pending <b>tamim@mess.local</b> (password <b>1234</b>). Admin account: Email <b>admin@mess.local</b>, password <b>1234</b>. Admin mode password: <b>1234</b>.',
+    verifyTitle: 'Verify Your Email',
+    verifySub: 'Enter the 6-digit verification code sent to <b>{email}</b> for mess <b>{mess}</b> to confirm your email and open your locked profile.',
+    verifyCodeLbl: '6-Digit Verification Code',
+    verifyCodePh: 'e.g. 123456',
+    verifyConfirmBtn: 'Confirm Email & Open Profile',
+    verifyResendBtn: 'Resend Code',
+    errInvalidVerifyCode: 'Invalid verification code. Please enter the 6-digit code sent to your email.',
+    emailVerifiedBadge: 'Email Verified',
+    emailUnverifiedBadge: 'Unverified Email',
+    ejsNotConfiguredTitle: 'EmailJS Not Configured Yet',
+    ejsNotConfiguredBody: 'Configure your EmailJS Public Key, Service ID, and Template ID to send real 6-digit verification emails to users.',
+    ejsConfigureBtn: 'Configure EmailJS',
+    ejsSettingsBtn: 'EmailJS Settings',
+    ejsSendCodeBtn: 'Send Verification Email',
+    ejsSendingShort: 'Sending...',
+    ejsSendingStatus: 'Sending 6-digit code to {email} via EmailJS...',
+    ejsSentStatus: '6-digit verification code sent to {email}. Check inbox or spam folder.',
+    ejsReadyStatus: 'EmailJS configured for {email}. Request a code or enter the received 6-digit code.',
+    ejsModalTitle: 'EmailJS Verification Settings',
+    ejsModalSub: 'Connect your EmailJS account (@emailjs/browser) to send real 6-digit verification codes to user emails.',
+    ejsPublicKeyLbl: 'EmailJS Public Key',
+    ejsServiceIdLbl: 'EmailJS Service ID',
+    ejsTemplateIdLbl: 'EmailJS Template ID',
+    ejsVarsHeading: 'Recommended EmailJS Template Variables:',
+    ejsVarsNote: 'Include these variables in your EmailJS template body so each user receives their exact code and mess details.',
+    ejsSaveBtn: 'Save & Send Code',
+    ejsClearBtn: 'Clear Config',
+    errEjsIncomplete: 'Enter EmailJS Public Key, Service ID, and Template ID.',
+    errEjsNotConfigured: 'Configure EmailJS Public Key, Service ID, and Template ID first.',
+    errEjsSendFailed: 'Could not send verification email ({reason}).',
+    jmidPh: 'e.g. demo',
+    createTitle: 'Create a new mess',
+    createSub: 'You will be the admin of this mess, and also a member with your own email and password.',
+    yourName: 'Your name',
+    yourUid: 'Your Unique ID',
+    yourEmail: 'Your Email',
+    messName: 'Mess name',
+    chooseMessId: 'Mess ID (you choose it)',
+    ownPw: 'Your own password (private, for logging in)',
+    adminPwField: 'Admin password (anyone who knows it can open Admin mode)',
+    createMessBtn: 'Create mess',
+    blockedBadge: 'ID Blocked by Admin',
+    blockedTitle: 'Your User ID Has Been Blocked',
+    blockedBody: 'The admin of <b>{mess}</b> has blocked your ID from accessing the mess portal. Contact your mess admin to unblock your ID.',
+    pendingBadge: 'Profile Locked \u2014 Pending Admin Approval',
+    pendingTitle: 'Email Verified \u00b7 Waiting for Admin Approval',
+    pendingBody: 'Your email is verified, and your user profile is created in locked mode. Once the mess admin approves your request in Admin mode -> Members & Meals, your account becomes active with your chosen password intact.',
+    profileNameLbl: 'Display Name (editable while pending)',
+    saveNameBtn: 'Save Name',
+    statusUpdated: 'Profile Status Updated',
+    statusUpdatedBody: 'Your join request is no longer in the pending queue.',
+    continueBtn: 'Continue',
+    backToLogin: 'Back to Login',
+    lblMessName: 'Mess Name:',
+    lblMessId: 'Mess ID:',
+    lblRoomNo: 'Room No.:',
+    lblUniqueId: 'Unique ID:',
+    lblReqDate: 'Requested Date:',
+    refreshStatus: 'Refresh Status',
+    activateTitle: 'Device Activation Permission',
+    activateSub: 'Your account has been approved! Confirm your password to activate this device and allow the mess admin to manage your profile & meals.',
+    lblMember: 'Member:',
+    lblRoom: 'Room',
+    pwPrivacy: 'Nobody, including the admin, can see your password.',
+    newPw: 'New password',
+    confirmPw: 'Confirm password',
+    grantActivate: 'Grant Permission & Activate Device',
+    accNotReady: 'Account Not Ready',
+    loginAgain: 'Please log in again.',
+    adminBadge: '(Admin)',
+    blockedChip: 'Blocked',
+    roomPrefix: 'Room',
+    idPrefix: 'ID',
+    changePhoto: 'Change photo',
+    totalDeposited: 'Total deposited',
+    totalMeals: 'Total meals',
+    activeMeals: 'Active meals',
+    mealsUnit: 'meals',
+    writeMsgPh: 'Write a message for everyone in the mess',
+    msgHint: 'Everyone in the mess can read this. Up to 500 characters.',
+    sendBtn: 'Send',
+    noMsgs: 'No messages yet.',
+    msgBlockedUser: 'The admin has turned messaging off for you. You can still read messages.',
+    formerMember: 'Former member',
+    deleteBtn: 'Delete',
+    everyonesMeals: 'Everyone\u2019s total meals',
+    youTag: 'You',
+    dailyMenu: 'Daily menu',
+    monthLabel: 'Month',
+    thisMonth: 'This month',
+    downloadPdf: 'Download PDF',
+    dateCol: 'Date',
+    dayCol: 'Day',
+    breakfast: 'Breakfast',
+    lunch: 'Lunch',
+    dinner: 'Dinner',
+    bajarViewSub: 'The market bajar recorded by the admin. View only.',
+    boughtByCol: 'Bought by',
+    itemsCol: 'Items',
+    totalCol: 'Total',
+    noBajarMonth: 'No bajar recorded for this month.',
+    adminPwPrompt: 'Enter the admin password. Only people the admin trusts should have it.',
+    noAdminPwSet: 'No admin password is set yet. Ask the mess admin to set one in Admin mode.',
+    enterAdminMode: 'Enter Admin mode',
+    resetConfirm: 'Sure? All records will be erased',
+    resetData: 'Reset data',
+    savePw: 'Save password',
+    changeAdminPw: 'Admin password change',
+    newPwPh: 'New password',
+    userMode: 'User mode',
+    tabMembers: 'Members & Meals',
+    tabHistory: 'Meal History',
+    tabBajar: 'Bajar & Extras',
+    tabAudit: 'Audit',
+    tabMenu: 'Menu',
+    tabMsgs: 'Messages',
+    tabNotes: 'Notepad',
+    pendingReqsTitle: 'Pending Join Requests',
+    requestedOn: 'Requested on',
+    acceptBtn: 'Accept',
+    rejectBtn: 'Reject',
+    todayTag: 'Today',
+    menuDate: 'Menu date',
+    todayBtn: 'Today',
+    activeMealsSummary: 'Active daily meals ({sc} meal{s}/day \u00b7 Full absent = <b>{fullH}</b>):',
+    setMenuPh: 'Set {slot} menu',
+    membersMealLog: 'Members meal log',
+    photoLockedTitle: 'Locked',
+    changePhotoTitle: 'Change photo',
+    idBlockedAdmin: 'ID Blocked by Admin',
+    activeStatus: 'Active',
+    awaitingAct: 'Awaiting Device Activation',
+    blockedCardNote: 'This user ID is blocked and cannot log in or be edited.',
+    actLockNote: 'Profile editing locked until {name} grants device activation permission.',
+    todaysMeals: 'Today\u2019s meals',
+    mealsOnDate: 'Meals on {date}',
+    decMeal: 'Decrease',
+    incMeal: 'Increase',
+    homeAbsentLbl: 'Home / Absent:',
+    presentNormal: 'Present (Normal)',
+    fullDayOpt: 'Full day ({h})',
+    afterMealOpt: 'After meal ({num} H)',
+    beforeMealOpt: 'Before meal (H {num})',
+    after1MealOpt: 'After 1st meal ({num} H H)',
+    after2MealOpt: 'After 2nd meal ({num} H)',
+    midAbsentOpt: 'Middle meal absent ({lbl})',
+    before2MealOpt: 'Before 2nd meal (H {num})',
+    before3MealOpt: 'Before 3rd meal (H H {num})',
+    depositLbl: 'Deposit:',
+    depositsBtn: 'Deposits',
+    lbTitle: 'Monthly leaderboard',
+    lbSub: 'Ranks members by meals for the chosen month.',
+    topEaterTag: '#1 Top eater',
+    mealsThisMonth: 'meals this month',
+    noMealsMonth: 'No meals recorded for this month yet.',
+    manageMembersTitle: 'Manage members & ID access',
+    thMember: 'Member',
+    thRoom: 'Room',
+    thUid: 'Unique ID',
+    thStatus: 'Status',
+    thAbsentH: 'Absent (H count)',
+    thDeposit: 'Deposit',
+    thActions: 'Actions',
+    resetPwBtn: 'Reset pw',
+    unblockId: 'Unblock ID',
+    blockId: 'Block ID',
+    removeBtn: 'Remove',
+    histTitle: 'Historical Date-Wise Meal Log Matrix',
+    histSub: 'Showing {start} to {end} (selected date highlighted) \u00b7 {legend}',
+    prev7d: 'Prev 7d',
+    next7d: 'Next 7d',
+    thMemberUp: 'MEMBER',
+    thTotalUp: 'TOTAL',
+    dayTotalRow: 'Day Total',
+    todaysBajar: 'Today\u2019s bajar',
+    boughtByLbl: 'Bought by',
+    commonItemsLbl: 'Common items (tap to add or remove)',
+    customItemPh: 'Other item name',
+    addBtn: 'Add',
+    saveBajarBtn: 'Save bajar',
+    noBajarEntries: 'No bajar entries yet.',
+    extraBillsTitle: 'Extra bills (split equally)',
+    billNamePh: 'Bill name (e.g. Maid)',
+    addBillBtn: 'Add bill',
+    totMarketBajar: 'Total Market Bajar',
+    totExtraBills: 'Total Extra Bills',
+    grandMessTot: 'Grand Mess Total',
+    perHeadExtra: 'Per Head Shared Extra',
+    depositBalanceTitle: 'Deposit Balance',
+    adminOnlyPill: 'Admin only',
+    totMemberDep: 'Total Member Deposits',
+    extraDeposited: 'Extra Deposited',
+    stillToCollect: 'Still to Collect',
+    depDiffNote: 'Difference = Total Member Deposits \u2212 Grand Mess Total',
+    audCycleLbl: 'Total mess days',
+    audBuwaLbl: 'Maid miss (days)',
+    audPctLbl: 'Required percentage (%)',
+    audFormula: 'Total meals = total days \u00d7 meals per day ({cycle} \u00d7 {sc} = <b>{tm}</b>). Active meals = total meals \u2212 total H count (Absent). Required = active meals \u00d7 {pct}% (rounded up). Minimum target = required \u2212 {buwa}. If meals eaten are below the target, the member is billed for the target. Meal rate = total bajar \u00f7 everyone\u2019s billable meals.',
+    totBajarCard: 'Total bajar',
+    totBillableCard: 'Total billable meals',
+    mealRateCard: 'Meal rate',
+    ledgerHeading: 'Final Mess Audit & Settlement Balance Ledger',
+    dlPdfBtn: 'Download PDF',
+    recalcLedgerBtn: 'Recalculate Ledger',
+    thHomeAbs: 'HOME (ABSENT)',
+    thActiveDays: 'ACTIVE DAYS',
+    thReqPct: '{pct}% REQ.',
+    thBuwaMiss: 'BUWA MISS',
+    thMinTarget: 'MIN. TARGET',
+    thActualEaten: 'ACTUAL EATEN',
+    thFinalStatus: 'FINAL STATUS',
+    thBillableMeals: 'BILLABLE MEALS',
+    thMealCost: 'MEAL COST (\u09f3)',
+    thExtraShare: 'EXTRA SHARE (\u09f3)',
+    thDepositTk: 'DEPOSIT (\u09f3)',
+    thFinalBalance: 'FINAL BALANCE',
+    passedChip: 'Passed (+{d})',
+    deficitChip: 'Deficit (\u2212{d})',
+    refundPrefix: 'REFUND: ',
+    duePrefix: 'DUE: ',
+    tfootTotal: 'Total',
+    newNoteBtn: 'New note',
+    notesAutoHint: 'Notes save automatically. They are not connected to meals, bajar or audit.',
+    noteAria: 'Note',
+    delNoteBtn: 'Delete note',
+    noNotesYet: 'No notes yet. Press \u201cNew note\u201d.',
+    whoCanMsg: 'Who can send messages',
+    thSentCount: 'Messages sent',
+    msgBlockedStatus: 'Messaging blocked',
+    canMsgStatus: 'Can message',
+    allowMsgBtn: 'Allow messaging',
+    blockMsgBtn: 'Block messaging',
+    allMsgsHeading: 'All messages ({count})',
+    depModalTitle: 'Deposits: {name}',
+    closeBtn: 'Close',
+    loginCountTitle: 'Member login count',
+    loginTotalLbl: 'Total logins',
+    loginsCol: 'LOGINS',
+    lastLoginCol: 'LAST LOGIN',
+    loginNote: 'Counts start from when this feature was added. Each login adds 1; refreshing the page does not.',
+    depHistoryLbl: 'Deposit history',
+    totalDepRow: 'Total deposit',
+    addDepBoxTitle: 'Add a deposit',
+    dateLbl: 'Date',
+    amountTkLbl: 'Amount (\u09f3)',
+    addDepBtn: '+ Add deposit',
+    errAtLeastOneMeal: 'At least one meal time must stay active.',
+    errWrongLogin: 'Mess ID, Email or password is incorrect.',
+    errTooManyAttempts: 'Too many wrong attempts. Try again in {min} min.',
+    errFillJoin: 'Fill in Mess ID, Email, and Password.',
+    errInvalidEmail: 'Enter a valid email address.',
+    errNoMessFound: 'No mess found with Mess ID "{mid}".',
+    errBadUid: 'Unique ID must be 2\u201316 characters: English letters, numbers, - or _ only.',
+    errStillPending: 'Still waiting for admin approval. Your profile stays locked until accepted.',
+    errReqDeclined: 'Your join request was declined or removed by the mess admin.',
+    errPwLen: 'Password must be at least 4 characters.',
+    errPwMismatch: 'The two passwords do not match.',
+    errFillAll: 'Fill in every field.',
+    errAdminPwLen: 'Admin password must be at least 4 characters.',
+    errMessIdTaken: 'This Mess ID is already taken. Choose another one.',
+    errIdBlocked: 'This ID is currently blocked by the admin.',
+    errLockedPerm: 'Locked until {name} grants device activation permission.',
+    errLockedMemPerm: 'Locked until the member grants device activation permission.',
+    errPicType: 'Choose a picture file under 15 MB.',
+    errStorageFull: 'Could not save the photo (browser storage is full).',
+    errPicOpen: 'This file could not be opened as a picture.',
+    errUidDupOnApprove: 'A member with this Unique ID or email already exists.',
+    errBlockSelf: 'You cannot block your own ID.',
+    errDelSelf: 'You cannot delete your own profile.',
+    errSelectItem: 'Select at least one item.',
+    errItemName: 'Enter an item name.',
+    errItemDup: 'This item is already added.',
+    errNeedsPrice: '{name} needs a price.',
+    errBillInput: 'Enter a bill name and amount.',
+    errWrongAdminPw: 'Wrong admin password.',
+    errNewAdminPwLen: 'New password must be at least 4 characters.',
+    errMsgDisabled: 'The admin has turned messaging off for you.',
+    errWriteMsg: 'Write a message first.',
+    errMsgTooLong: 'A message can be at most 500 characters.',
+    errMsgRate: 'Please wait a few seconds before sending another message.',
+    errDepAmount: 'Enter an amount above 0.',
+    errNoPdfLib: 'The PDF library could not load. Check your connection and try again.',
+    errPdfOpen: 'Could not download or open the PDF in this browser.',
+    errPdfSave: 'Could not save the PDF ({err}).'
+  },
+  bn: {
+    title: 'মেস পোর্টাল',
+    toggleLang: 'English',
+    messId: 'মেস আইডি',
+    uniqueId: 'ইউনিক আইডি',
+    email: 'ইমেইল',
+    emailPh: 'name@example.com',
+    password: 'পাসওয়ার্ড',
+    enter: 'প্রবেশ করুন',
+    createMess: 'নতুন মেস তৈরি করুন',
+    goBack: 'ফিরে যান',
+    logout: 'লগ আউট',
+    dashboard: 'ড্যাশবোর্ড',
+    messages: 'মেসেজ',
+    adminMode: 'অ্যাডমিন মোড',
+    more: 'আরও',
+    otherMembersMeals: 'অন্যান্য সদস্যদের মিল',
+    menuList: 'মেনু তালিকা',
+    bajarList: 'বাজার তালিকা',
+    welcomeTitle: 'মেস পোর্টালে স্বাগতম',
+    welcomeSub: 'মেসের হিসাব, মিল এবং মেনু এক জায়গায়।',
+    loginHint: 'আপনার মেস আইডি, ইমেইল ও পাসওয়ার্ড দিয়ে প্রবেশ করুন। নতুন ইউজার হলে প্রথমে EmailJS-এর মাধ্যমে ইমেইল ভেরিফিকেশন করতে হবে এবং অ্যাডমিন অনুমোদন না করা পর্যন্ত প্রোফাইল লক থাকবে।<br>ডেমো: মেস আইডি <b>demo</b>, ইমেইল <b>rahim@mess.local</b> (পাসওয়ার্ড <b>1234</b>) বা পেন্ডিং <b>tamim@mess.local</b> (পাসওয়ার্ড <b>1234</b>)। অ্যাডমিন অ্যাকাউন্ট: ইমেইল <b>admin@mess.local</b>, পাসওয়ার্ড <b>1234</b>। অ্যাডমিন মোড পাসওয়ার্ড: <b>1234</b>।',
+    verifyTitle: 'ইমেইল ভেরিফিকেশন করুন',
+    verifySub: '<b>{mess}</b> মেসে যুক্ত হওয়ার জন্য <b>{email}</b> ঠিকানায় পাঠানো ৬-সংখ্যার ভেরিফিকেশন কোডটি দিয়ে ইমেইল নিশ্চিত করুন ও লকড প্রোফাইলে যান।',
+    verifyCodeLbl: '৬-সংখ্যার ভেরিফিকেশন কোড',
+    verifyCodePh: 'যেমন: 123456',
+    verifyConfirmBtn: 'ইমেইল নিশ্চিত করুন ও প্রোফাইলে যান',
+    verifyResendBtn: 'কোড পুনরায় পাঠান',
+    errInvalidVerifyCode: 'ভুল ভেরিফিকেশন কোড। অনুগ্রহ করে ইমেইলে পাঠানো ৬-সংখ্যার কোডটি দিন।',
+    emailVerifiedBadge: 'ইমেইল ভেরিফাইড',
+    emailUnverifiedBadge: 'ইমেইল ভেরিফাই বাকি',
+    ejsNotConfiguredTitle: 'EmailJS এখনো কনফিগার করা হয়নি',
+    ejsNotConfiguredBody: 'ব্যবহারকারীর ইমেইলে আসল ৬-সংখ্যার ভেরিফিকেশন কোড পাঠাতে EmailJS Public Key, Service ID এবং Template ID সেট করুন।',
+    ejsConfigureBtn: 'EmailJS কনফিগার করুন',
+    ejsSettingsBtn: 'EmailJS সেটিংস',
+    ejsSendCodeBtn: 'ভেরিফিকেশন ইমেইল পাঠান',
+    ejsSendingShort: 'পাঠানো হচ্ছে...',
+    ejsSendingStatus: 'EmailJS-এর মাধ্যমে {email} ঠিকানায় ৬-সংখ্যার কোড পাঠানো হচ্ছে...',
+    ejsSentStatus: '{email} ঠিকানায় ৬-সংখ্যার ভেরিফিকেশন কোড পাঠানো হয়েছে। ইনবক্স বা স্প্যাম ফোল্ডার চেক করুন।',
+    ejsReadyStatus: '{email}-এর জন্য EmailJS প্রস্তুত। কোড পাঠান বা প্রাপ্ত ৬-সংখ্যার কোড লিখুন।',
+    ejsModalTitle: 'EmailJS ভেরিফিকেশন সেটিংস',
+    ejsModalSub: 'ব্যবহারকারীদের ইমেইলে আসল ৬-সংখ্যার ভেরিফিকেশন কোড পাঠাতে আপনার EmailJS অ্যাকাউন্ট (@emailjs/browser) যুক্ত করুন।',
+    ejsPublicKeyLbl: 'EmailJS Public Key',
+    ejsServiceIdLbl: 'EmailJS Service ID',
+    ejsTemplateIdLbl: 'EmailJS Template ID',
+    ejsVarsHeading: 'প্রস্তাবিত EmailJS টেমপ্লেট ভেরিয়েবল:',
+    ejsVarsNote: 'আপনার EmailJS টেমপ্লেটে এই ভেরিয়েবলগুলো ব্যবহার করলে প্রতিটি ইউজার সঠিক কোড ও মেসের তথ্য পাবেন।',
+    ejsSaveBtn: 'সংরক্ষণ ও কোড পাঠান',
+    ejsClearBtn: 'কনফিগ মুছুন',
+    errEjsIncomplete: 'EmailJS Public Key, Service ID এবং Template ID সবগুলো দিন।',
+    errEjsNotConfigured: 'আগে EmailJS Public Key, Service ID এবং Template ID কনফিগার করুন।',
+    errEjsSendFailed: 'ভেরিফিকেশন ইমেইল পাঠানো যায়নি ({reason})।',
+    jmidPh: 'যেমন: demo',
+    createTitle: 'নতুন মেস তৈরি করুন',
+    createSub: 'আপনি এই মেসের অ্যাডমিন হবেন, পাশাপাশি নিজস্ব ইমেইল ও পাসওয়ার্ডসহ একজন সদস্যও থাকবেন।',
+    yourName: 'আপনার নাম',
+    yourUid: 'আপনার ইউনিক আইডি',
+    yourEmail: 'আপনার ইমেইল',
+    messName: 'মেসের নাম',
+    chooseMessId: 'মেস আইডি (নিজে পছন্দ করুন)',
+    ownPw: 'আপনার নিজস্ব পাসওয়ার্ড (লগইনের জন্য গোপন)',
+    adminPwField: 'অ্যাডমিন পাসওয়ার্ড (যারা জানবে তারা অ্যাডমিন মোড খুলতে পারবে)',
+    createMessBtn: 'মেস তৈরি করুন',
+    blockedBadge: 'অ্যাডমিন কর্তৃক আইডি ব্লকড',
+    blockedTitle: 'আপনার ইউজার আইডি ব্লক করা হয়েছে',
+    blockedBody: '<b>{mess}</b>-এর অ্যাডমিন মেস পোর্টালে আপনার আইডির প্রবেশাধিকার ব্লক করেছেন। আইডি আনব্লক করতে মেস অ্যাডমিনের সাথে যোগাযোগ করুন।',
+    pendingBadge: 'প্রোফাইল লক \u2014 অ্যাডমিন অনুমোদনের অপেক্ষায়',
+    pendingTitle: 'ইমেইল ভেরিফাইড \u00b7 অ্যাডমিন অনুমোদনের অপেক্ষায়',
+    pendingBody: 'আপনার ইমেইল ভেরিফাই সম্পন্ন হয়েছে এবং লকড অবস্থায় আপনার ইউজার প্রোফাইল তৈরি হয়েছে। অ্যাডমিন মোড -> সদস্য ও মিল থেকে অ্যাডমিন অনুমোদন করলে আপনার পাসওয়ার্ড অক্ষত রেখে অ্যাকাউন্ট সক্রিয় হবে।',
+    profileNameLbl: 'প্রোফাইল নাম (পেন্ডিং অবস্থায় পরিবর্তনযোগ্য)',
+    saveNameBtn: 'নাম সংরক্ষণ',
+    statusUpdated: 'প্রোফাইল স্ট্যাটাস আপডেট হয়েছে',
+    statusUpdatedBody: 'আপনার অনুরোধ আর পেন্ডিং তালিকায় নেই।',
+    continueBtn: 'এগিয়ে যান',
+    backToLogin: 'লগইনে ফিরুন',
+    lblMessName: 'মেসের নাম:',
+    lblMessId: 'মেস আইডি:',
+    lblRoomNo: 'রুম নম্বর:',
+    lblUniqueId: 'ইউনিক আইডি:',
+    lblReqDate: 'আবেদনের তারিখ:',
+    refreshStatus: 'স্ট্যাটাস রিফ্রেশ করুন',
+    activateTitle: 'ডিভাইস অ্যাক্টিভেশন অনুমতি',
+    activateSub: 'আপনার অ্যাকাউন্ট অনুমোদিত হয়েছে! এই ডিভাইস সক্রিয় করতে এবং মেস অ্যাডমিনকে আপনার প্রোফাইল ও মিল পরিচালনার অনুমতি দিতে পাসওয়ার্ড নিশ্চিত করুন।',
+    lblMember: 'সদস্য:',
+    lblRoom: 'রুম',
+    pwPrivacy: 'অ্যাডমিনসহ কেউই আপনার পাসওয়ার্ড দেখতে পারবেন না।',
+    newPw: 'নতুন পাসওয়ার্ড',
+    confirmPw: 'পাসওয়ার্ড নিশ্চিত করুন',
+    grantActivate: 'অনুমতি দিন ও ডিভাইস সক্রিয় করুন',
+    accNotReady: 'অ্যাকাউন্ট প্রস্তুত নয়',
+    loginAgain: 'অনুগ্রহ করে আবার লগইন করুন।',
+    adminBadge: '(অ্যাডমিন)',
+    blockedChip: 'ব্লকড',
+    roomPrefix: 'রুম',
+    idPrefix: 'আইডি',
+    changePhoto: 'ছবি পরিবর্তন',
+    totalDeposited: 'মোট জমা',
+    totalMeals: 'মোট মিল',
+    activeMeals: 'সক্রিয় মিল',
+    mealsUnit: 'মিল',
+    writeMsgPh: 'মেসের সবার জন্য একটি মেসেজ লিখুন',
+    msgHint: 'মেসের সবাই এটি পড়তে পারবেন। সর্বোচ্চ ৫০০ অক্ষর।',
+    sendBtn: 'পাঠান',
+    noMsgs: 'এখনো কোনো মেসেজ নেই।',
+    msgBlockedUser: 'অ্যাডমিন আপনার মেসেজ পাঠানো বন্ধ করেছেন। আপনি এখনো মেসেজ পড়তে পারবেন।',
+    formerMember: 'প্রাক্তন সদস্য',
+    deleteBtn: 'মুছুন',
+    everyonesMeals: 'সবার মোট মিল',
+    youTag: 'আপনি',
+    dailyMenu: 'দৈনিক মেনু',
+    monthLabel: 'মাস',
+    thisMonth: 'এই মাস',
+    downloadPdf: 'পিডিএফ ডাউনলোড',
+    dateCol: 'তারিখ',
+    dayCol: 'বার',
+    breakfast: 'সকালের নাস্তা',
+    lunch: 'দুপুরের খাবার',
+    dinner: 'রাতের খাবার',
+    bajarViewSub: 'অ্যাডমিনের রেকর্ড করা বাজার তালিকা। শুধুমাত্র দেখার জন্য।',
+    boughtByCol: 'বাজার করেছেন',
+    itemsCol: 'আইটেমসমূহ',
+    totalCol: 'মোট',
+    noBajarMonth: 'এই মাসে কোনো বাজার রেকর্ড করা হয়নি।',
+    adminPwPrompt: 'অ্যাডমিন পাসওয়ার্ড দিন। শুধুমাত্র বিশ্বস্ত ব্যক্তিদের এটি থাকা উচিত।',
+    noAdminPwSet: 'এখনো কোনো অ্যাডমিন পাসওয়ার্ড সেট করা হয়নি। মেস অ্যাডমিনকে অ্যাডমিন মোডে পাসওয়ার্ড সেট করতে বলুন।',
+    enterAdminMode: 'অ্যাডমিন মোডে প্রবেশ করুন',
+    resetConfirm: 'নিশ্চিত? সব রেকর্ড মুছে যাবে',
+    resetData: 'ডেটা রিসেট',
+    savePw: 'পাসওয়ার্ড সংরক্ষণ',
+    changeAdminPw: 'অ্যাডমিন পাসওয়ার্ড পরিবর্তন',
+    newPwPh: 'নতুন পাসওয়ার্ড',
+    userMode: 'ইউজার মোড',
+    tabMembers: 'সদস্য ও মিল',
+    tabHistory: 'মিল হিস্ট্রি',
+    tabBajar: 'বাজার ও অতিরিক্ত বিল',
+    tabAudit: 'অডিট',
+    tabMenu: 'মেনু',
+    tabMsgs: 'মেসেজ',
+    tabNotes: 'নোটপ্যাড',
+    pendingReqsTitle: 'পেন্ডিং অনুরোধসমূহ',
+    requestedOn: 'আবেদনের তারিখ',
+    acceptBtn: 'গ্রহণ করুন',
+    rejectBtn: 'বাতিল করুন',
+    todayTag: 'আজ',
+    menuDate: 'মেনুর তারিখ',
+    todayBtn: 'আজ',
+    activeMealsSummary: 'সক্রিয় দৈনিক মিল (দিনে {sc} মিল \u00b7 পূর্ণ অনুপস্থিতি = <b>{fullH}</b>):',
+    setMenuPh: '{slot} মেনু লিখুন',
+    membersMealLog: 'সদস্যদের মিল লগ',
+    photoLockedTitle: 'লকড',
+    changePhotoTitle: 'ছবি পরিবর্তন করুন',
+    idBlockedAdmin: 'অ্যাডমিন কর্তৃক আইডি ব্লকড',
+    activeStatus: 'সক্রিয়',
+    awaitingAct: 'অ্যাক্টিভেশনের অপেক্ষায়',
+    blockedCardNote: 'এই ইউজার আইডি ব্লক করা আছে; লগইন বা এডিট করা যাবে না।',
+    actLockNote: '{name} ডিভাইস অ্যাক্টিভেশন অনুমতি না দেওয়া পর্যন্ত প্রোফাইল এডিট লক থাকবে।',
+    todaysMeals: 'আজকের মিল',
+    mealsOnDate: '{date}-এর মিল',
+    decMeal: 'কমান',
+    incMeal: 'বাড়ান',
+    homeAbsentLbl: 'বাড়ি / অনুপস্থিতি:',
+    presentNormal: 'উপস্থিত (স্বাভাবিক)',
+    fullDayOpt: 'পুরো দিন ({h})',
+    afterMealOpt: 'খাবারের পর ({num} H)',
+    beforeMealOpt: 'খাবারের আগে (H {num})',
+    after1MealOpt: '১ম মিলের পর ({num} H H)',
+    after2MealOpt: '২য় মিলের পর ({num} H)',
+    midAbsentOpt: 'মাঝের মিল অনুপস্থিত ({lbl})',
+    before2MealOpt: '২য় মিলের আগে (H {num})',
+    before3MealOpt: '৩য় মিলের আগে (H H {num})',
+    depositLbl: 'জমা:',
+    depositsBtn: 'জমা দেখুন',
+    lbTitle: 'মাসিক লিডারবোর্ড',
+    lbSub: 'নির্বাচিত মাসের মিল অনুযায়ী সদস্যদের র‍্যাংকিং।',
+    topEaterTag: '#১ শীর্ষ মিলভোগী',
+    mealsThisMonth: 'মিল এই মাসে',
+    noMealsMonth: 'এই মাসে এখনো কোনো মিল রেকর্ড করা হয়নি।',
+    manageMembersTitle: 'সদস্য ও আইডি অ্যাক্সেস পরিচালনা',
+    thMember: 'সদস্য',
+    thRoom: 'রুম',
+    thUid: 'ইউনিক আইডি',
+    thStatus: 'স্ট্যাটাস',
+    thAbsentH: 'অনুপস্থিতি (H সংখ্যা)',
+    thDeposit: 'জমা',
+    thActions: 'অ্যাকশন',
+    resetPwBtn: 'পাসওয়ার্ড রিসেট',
+    unblockId: 'আনব্লক আইডি',
+    blockId: 'ব্লক আইডি',
+    removeBtn: 'বাদ দিন',
+    histTitle: 'তারিখভিত্তিক মিল হিস্ট্রি ম্যাট্রিক্স',
+    histSub: '{start} থেকে {end} পর্যন্ত দেখানো হচ্ছে (নির্বাচিত তারিখ হাইলাইট করা) \u00b7 {legend}',
+    prev7d: 'আগের ৭ দিন',
+    next7d: 'পরের ৭ দিন',
+    thMemberUp: 'সদস্য',
+    thTotalUp: 'মোট',
+    dayTotalRow: 'দিনের মোট',
+    todaysBajar: 'আজকের বাজার',
+    boughtByLbl: 'বাজার করেছেন',
+    commonItemsLbl: 'সাধারণ আইটেম (যোগ বা বাদ দিতে ট্যাপ করুন)',
+    customItemPh: 'অন্য আইটেমের নাম',
+    addBtn: 'যোগ করুন',
+    saveBajarBtn: 'বাজার সংরক্ষণ করুন',
+    noBajarEntries: 'এখনো কোনো বাজার এন্ট্রি নেই।',
+    extraBillsTitle: 'অতিরিক্ত বিল (সমান ভাগে বিভক্ত)',
+    billNamePh: 'বিলের নাম (যেমন: বুয়া/মেইড)',
+    addBillBtn: 'বিল যোগ করুন',
+    totMarketBajar: 'মোট বাজার খরচ',
+    totExtraBills: 'মোট অতিরিক্ত বিল',
+    grandMessTot: 'সর্বমোট মেস খরচ',
+    perHeadExtra: 'জনপ্রতি অতিরিক্ত বিল',
+    depositBalanceTitle: 'জমা ব্যালেন্স',
+    adminOnlyPill: 'শুধুমাত্র অ্যাডমিন',
+    totMemberDep: 'সদস্যদের মোট জমা',
+    extraDeposited: 'অতিরিক্ত জমা আছে',
+    stillToCollect: 'আরও আদায় করতে হবে',
+    depDiffNote: 'পার্থক্য = সদস্যদের মোট জমা \u2212 সর্বমোট মেস খরচ',
+    audCycleLbl: 'মোট মেস দিন',
+    audBuwaLbl: 'বুয়া মিস (দিন)',
+    audPctLbl: 'প্রয়োজনীয় শতকরা হার (%)',
+    audFormula: 'মোট মিল = মোট দিন \u00d7 দৈনিক মিল ({cycle} \u00d7 {sc} = <b>{tm}</b>)। সক্রিয় মিল = মোট মিল \u2212 মোট H সংখ্যা (অনুপস্থিতি)। প্রয়োজনীয় মিল = সক্রিয় মিল \u00d7 {pct}% (উর্ধ্বমুখী পূর্ণসংখ্যা)। ন্যূনতম টার্গেট = প্রয়োজনীয় \u2212 {buwa}। খাওয়া মিল টার্গেটের কম হলে টার্গেট অনুযায়ী বিল হবে। মিল রেট = মোট বাজার \u00f7 সবার বিলযোগ্য মিল।',
+    totBajarCard: 'মোট বাজার',
+    totBillableCard: 'মোট বিলযোগ্য মিল',
+    mealRateCard: 'মিল রেট',
+    ledgerHeading: 'চূড়ান্ত মেস অডিট ও সেটেলমেন্ট ব্যালেন্স লেজার',
+    dlPdfBtn: 'পিডিএফ ডাউনলোড',
+    recalcLedgerBtn: 'লেজার পুনরায় হিসাব',
+    thHomeAbs: 'বাড়ি (অনুপস্থিত)',
+    thActiveDays: 'সক্রিয় দিন',
+    thReqPct: '{pct}% প্রয়োজন',
+    thBuwaMiss: 'বুয়া মিস',
+    thMinTarget: 'ন্যূনতম টার্গেট',
+    thActualEaten: 'খাওয়া মিল',
+    thFinalStatus: 'চূড়ান্ত স্ট্যাটাস',
+    thBillableMeals: 'বিলযোগ্য মিল',
+    thMealCost: 'মিল খরচ (\u09f3)',
+    thExtraShare: 'অতিরিক্ত অংশ (\u09f3)',
+    thDepositTk: 'জমা (\u09f3)',
+    thFinalBalance: 'চূড়ান্ত ব্যালেন্স',
+    passedChip: 'উত্তীর্ণ (+{d})',
+    deficitChip: 'ঘাটতি (\u2212{d})',
+    refundPrefix: 'ফেরত পাবেন: ',
+    duePrefix: 'বকেয়া: ',
+    tfootTotal: 'মোট',
+    newNoteBtn: 'নতুন নোট',
+    notesAutoHint: 'নোট স্বয়ংক্রিয়ভাবে সংরক্ষিত হয়। এগুলো মিল, বাজার বা অডিটের সাথে যুক্ত নয়।',
+    noteAria: 'নোট',
+    delNoteBtn: 'নোট মুছুন',
+    noNotesYet: 'এখনো কোনো নোট নেই। \u201cনতুন নোট\u201d চাপুন।',
+    whoCanMsg: 'কারা মেসেজ পাঠাতে পারবেন',
+    thSentCount: 'পাঠানো মেসেজ',
+    msgBlockedStatus: 'মেসেজ ব্লকড',
+    canMsgStatus: 'মেসেজ পাঠাতে পারবেন',
+    allowMsgBtn: 'মেসেজ চালু করুন',
+    blockMsgBtn: 'মেসেজ ব্লক করুন',
+    allMsgsHeading: 'সকল মেসেজ ({count})',
+    depModalTitle: 'জমা: {name}',
+    closeBtn: 'বন্ধ করুন',
+    loginCountTitle: 'সদস্যদের লগইন গণনা',
+    loginTotalLbl: 'মোট লগইন',
+    loginsCol: 'লগইন',
+    lastLoginCol: 'শেষ লগইন',
+    loginNote: 'এই ফিচার যোগ হওয়ার পর থেকে গণনা শুরু। প্রতিবার লগইনে ১ করে বাড়ে, পেজ রিফ্রেশ করলে বাড়ে না।',
+    depHistoryLbl: 'জমার ইতিহাস',
+    totalDepRow: 'মোট জমা',
+    addDepBoxTitle: 'নতুন জমা যোগ করুন',
+    dateLbl: 'তারিখ',
+    amountTkLbl: 'পরিমাণ (\u09f3)',
+    addDepBtn: '+ জমা যোগ করুন',
+    errAtLeastOneMeal: 'অন্তত একটি খাবার সময় সক্রিয় রাখতে হবে।',
+    errWrongLogin: 'মেস আইডি, ইমেইল বা পাসওয়ার্ড সঠিক নয়।',
+    errTooManyAttempts: 'অনেকবার ভুল চেষ্টা করা হয়েছে। {min} মিনিট পর আবার চেষ্টা করুন।',
+    errFillJoin: 'মেস আইডি, ইমেইল এবং পাসওয়ার্ড পূরণ করুন।',
+    errInvalidEmail: 'সঠিক ইমেইল ঠিকানা লিখুন।',
+    errNoMessFound: '"{mid}" মেস আইডি দিয়ে কোনো মেস পাওয়া যায়নি।',
+    errBadUid: 'ইউনিক আইডি ২\u2013১৬ অক্ষরের হতে হবে: ইংরেজি অক্ষর, সংখ্যা, - বা _।',
+    errStillPending: 'অ্যাডমিনের অনুমোদনের অপেক্ষায় আছে। গৃহীত না হওয়া পর্যন্ত প্রোফাইল লক থাকবে।',
+    errReqDeclined: 'মেস অ্যাডমিন আপনার অনুরোধ বাতিল বা মুছে ফেলেছেন।',
+    errPwLen: 'পাসওয়ার্ড অন্তত ৪ অক্ষরের হতে হবে।',
+    errPwMismatch: 'দুটি পাসওয়ার্ড মেলেনি।',
+    errFillAll: 'সব ঘর পূরণ করুন।',
+    errAdminPwLen: 'অ্যাডমিন পাসওয়ার্ড অন্তত ৪ অক্ষরের হতে হবে।',
+    errMessIdTaken: 'এই মেস আইডি ইতিমধ্যে ব্যবহৃত হচ্ছে। অন্য একটি বেছে নিন।',
+    errIdBlocked: 'এই আইডি বর্তমানে অ্যাডমিন কর্তৃক ব্লকড।',
+    errLockedPerm: '{name} ডিভাইস অ্যাক্টিভেশন অনুমতি না দেওয়া পর্যন্ত লক থাকবে।',
+    errLockedMemPerm: 'সদস্য ডিভাইস অ্যাক্টিভেশন অনুমতি না দেওয়া পর্যন্ত লক থাকবে।',
+    errPicType: '১৫ এমবি-এর কম সাইজের একটি ছবি ফাইল বেছে নিন।',
+    errStorageFull: 'ছবি সংরক্ষণ করা যায়নি (ব্রাউজার স্টোরেজ পূর্ণ)।',
+    errPicOpen: 'এই ফাইলটি ছবি হিসেবে খোলা যায়নি।',
+    errUidDupOnApprove: 'এই ইউনিক আইডি বা ইমেইলের একজন সদস্য ইতিমধ্যে আছেন।',
+    errBlockSelf: 'আপনি নিজের আইডি ব্লক করতে পারবেন না।',
+    errDelSelf: 'আপনি নিজের প্রোফাইল মুছতে পারবেন না।',
+    errSelectItem: 'অন্তত একটি আইটেম নির্বাচন করুন।',
+    errItemName: 'আইটেমের নাম লিখুন।',
+    errItemDup: 'এই আইটেমটি ইতিমধ্যে যোগ করা হয়েছে।',
+    errNeedsPrice: '{name}-এর দাম লিখুন।',
+    errBillInput: 'বিলের নাম ও পরিমাণ লিখুন।',
+    errWrongAdminPw: 'ভুল অ্যাডমিন পাসওয়ার্ড।',
+    errNewAdminPwLen: 'নতুন পাসওয়ার্ড অন্তত ৪ অক্ষরের হতে হবে।',
+    errMsgDisabled: 'অ্যাডমিন আপনার মেসেজ পাঠানো বন্ধ করেছেন।',
+    errWriteMsg: 'আগে একটি মেসেজ লিখুন।',
+    errMsgTooLong: 'একটি মেসেজ সর্বোচ্চ ৫০০ অক্ষরের হতে পারে।',
+    errMsgRate: 'আরেকটি মেসেজ পাঠানোর আগে কয়েক সেকেন্ড অপেক্ষা করুন।',
+    errDepAmount: '০-এর চেয়ে বড় পরিমাণ লিখুন।',
+    errNoPdfLib: 'পিডিএফ লাইব্রেরি লোড করা যায়নি। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।',
+    errPdfOpen: 'এই ব্রাউজারে পিডিএফ ডাউনলোড বা খোলা যায়নি।',
+    errPdfSave: 'পিডিএফ সংরক্ষণ করা যায়নি ({err})।'
+  }
+};
+
+function t(k, vars) {
+  var dict = I18N[LANG] || I18N.en;
+  var s = (dict[k] !== undefined ? dict[k] : I18N.en[k]);
+  if (s === undefined) return k;
+  if (vars) {
+    for (var p in vars) {
+      if (Object.prototype.hasOwnProperty.call(vars, p)) {
+        s = s.replace(new RegExp('\\{' + p + '\\}', 'g'), String(vars[p]));
+      }
+    }
+  }
+  return s;
+}
+
+function toggleLang() {
+  LANG = (LANG === 'en' ? 'bn' : 'en');
+  try { localStorage.setItem('mess_lang', LANG); } catch (e) {}
+  document.documentElement.lang = LANG;
+  document.title = t('title');
+  render();
+}
+
+function langBtnHtml() {
+  return '<button type="button" class="lang-btn" onclick="toggleLang()" aria-label="Switch language"><span class="lang-dot" aria-hidden="true"></span><span>' + esc(t('toggleLang')) + '</span></button>';
+}
+
+// Seed data & persistence under 'mess_db3'
+var SEED = {
+  demo: {
+    id: 'demo',
+    name: 'Roomies',
+    slots: ['b', 'l', 'd'],
+    ap: '',
+    members: [
+      { uid: 'rahim', name: 'Rahim', email: 'rahim@mess.local', room: '101', absent: 0, blocked: false, dep: [{ id: 'd1', d: '2026-04-01', a: 2000 }, { id: 'd2', d: '2026-04-10', a: 1000 }], h: '' },
+      { uid: 'karim', name: 'Karim', email: 'karim@mess.local', room: '102', absent: 0, blocked: false, dep: [{ id: 'd3', d: '2026-04-02', a: 2500 }], h: '' },
+      { uid: 'sumon', name: 'Sumon', email: 'sumon@mess.local', room: '103', absent: 0, blocked: false, dep: [{ id: 'd4', d: '2026-04-05', a: 1500 }], h: '' }
+    ],
+    requests: [
+      { id: 'req1', uid: 'tamim', name: 'Tamim', email: 'tamim@mess.local', room: '104', verified: true, d: '2026-04-14' }
+    ],
+    meals: {
+      '2026-04-14': { rahim: 2, karim: 2, sumon: 1 },
+      '2026-04-15': { rahim: 2, karim: 1, sumon: 2 }
+    },
+    home: {},
+    bajar: [
+      { id: 'b1', d: '2026-04-03', by: 'karim', lines: [{ n: 'Rice', a: 600 }, { n: 'Chicken', a: 450 }] },
+      { id: 'b2', d: '2026-04-11', by: 'rahim', lines: [{ n: 'Vegetables', a: 220 }, { n: 'Lentils', a: 180 }] }
+    ],
+    extra: [{ id: 'e1', n: 'Maid', a: 800 }, { id: 'e2', n: 'Gas & electricity', a: 600 }],
+    audit: { cycle: 30, buwa: 5, pct: 70 },
+    notes: [{ id: 'n1', x: 'Check gas cylinder before Friday' }],
+    menu: [
+      { b: 'Paratha, egg', l: 'Rice, chicken curry, dal', d: 'Rice, fish curry' },
+      { b: 'Khichuri', l: 'Rice, beef, vegetables', d: 'Rice, egg curry' },
+      { b: 'Bread, banana', l: 'Rice, fish, dal', d: 'Rice, chicken' },
+      { b: 'Paratha, vegetables', l: 'Rice, egg, dal', d: 'Rice, fish' },
+      { b: 'Puri, halwa', l: 'Polao, chicken roast', d: 'Rice, dal, fry' },
+      { b: 'Bread, egg', l: 'Rice, fish, vegetables', d: 'Khichuri, egg' },
+      { b: 'Roti, dal', l: 'Tehari', d: 'Rice, chicken, dal' }
+    ]
+  }
+};
+
+function cloneSeed() {
+  return JSON.parse(JSON.stringify(SEED));
+}
+
+var DB = cloneSeed();
+try {
+  var rawDb = JSON.parse(localStorage.getItem('mess_db3') || 'null');
+  if (rawDb && typeof rawDb === 'object') DB = rawDb;
+} catch (e) { DB = cloneSeed(); }
+
+var p2 = function(nVal) { return (nVal < 10 ? '0' : '') + nVal; };
+function td(off) {
+  var d = new Date();
+  if (off) d.setDate(d.getDate() - off);
+  return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+}
+function addDays(ymd, delta) {
+  var p = String(ymd || td()).split('-');
+  var dt = new Date(Number(p[0]) || 2026, (Number(p[1]) || 1) - 1, (Number(p[2]) || 1) + Number(delta || 0));
+  return dt.getFullYear() + '-' + p2(dt.getMonth() + 1) + '-' + p2(dt.getDate());
+}
+
+var EMAILJS_CFG_KEY = 'mess_emailjs_cfg';
+var S = {
+  screen: 'login',
+  mid: null,
+  uid: null,
+  email: '',
+  pend: null,
+  verify: null,
+  ejsOpen: false,
+  sendingCode: false,
+  admin: false,
+  err: '',
+  tab: 'members',
+  mdate: td(),
+  hdate: td(),
+  draft: [],
+  buyer: '',
+  confirm: false,
+  pw: false,
+  depm: null,
+  menuOpen: false,
+  top: false,
+  mdraft: '',
+  lastMsg: 0,
+  msgOpen: false,
+  lmonth: '',
+  mm: '',
+  bm: ''
+};
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+var nid = function() { return Math.random().toString(36).slice(2, 9); };
+var genCode = function() { return String(Math.floor(100000 + Math.random() * 900000)); };
+var n = function(x) { return Math.round((Number(x) || 0) * 100) / 100; };
+var n1 = function(x) { return String(Math.round((Number(x) || 0) * 10) / 10); };
+var mon = function(x) {
+  var num = Number(x || 0), neg = num < 0, absVal = Math.abs(num);
+  return (neg ? '-' : '') + '\u09f3 ' + absVal.toLocaleString('en-US', { maximumFractionDigits: 2 });
+};
+var mon2 = function(x) {
+  var num = Number(x || 0), neg = num < 0, absVal = Math.abs(num);
+  return (neg ? '-' : '') + '\u09f3 ' + absVal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+};
+var init = function(s) { return (s || '?').trim().charAt(0).toUpperCase() || '?'; };
+var M = function() { return (S.mid && DB && Object.prototype.hasOwnProperty.call(DB, S.mid)) ? DB[S.mid] : null; };
+var me = function() {
+  var m = M();
+  if (!m || !Array.isArray(m.members)) return null;
+  return m.members.filter(function(x) { return x && x.uid === S.uid; })[0] || null;
+};
+var dn = function(u) {
+  if (!u) return '';
+  return esc(u.name) + (u.admin ? ' <span class="tag">' + esc(t('adminBadge')) + '</span>' : '') + (u.blocked ? ' <span class="chip noc">' + esc(t('blockedChip')) + '</span>' : '');
+};
+function avt(u, cls) {
+  var safeU = u || { name: '?' };
+  return safeU.pic
+    ? '<img class="' + cls + '" src="' + esc(safeU.pic) + '" alt="" onerror="this.style.display=\'none\'">'
+    : '<div class="' + cls + '">' + init(safeU.name) + '</div>';
+}
+function save() {
+  try { localStorage.setItem('mess_db3', JSON.stringify(DB)); } catch (e) {}
+}
+function v(id) {
+  var el = document.getElementById(id);
+  return el && typeof el.value === 'string' ? el.value.trim() : '';
+}
+function err(x) { S.err = String(x || ''); render(); return false; }
+function normEmail(em) { return String(em || '').trim().toLowerCase(); }
+function isValidEmail(em) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(normEmail(em)); }
+function nameFromEmail(em) {
+  var base = normEmail(em).split('@')[0] || 'Member';
+  base = base.replace(/[._-]+/g, ' ').trim();
+  return base.charAt(0).toUpperCase() + base.slice(1) || 'Member';
+}
+function uniqueUidForEmail(messObj, em) {
+  var base = (normEmail(em).split('@')[0] || 'member').replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 12) || 'member';
+  if (base.length < 2) base = 'm_' + base;
+  var cand = base, idx = 1;
+  var membersArr = (messObj && Array.isArray(messObj.members)) ? messObj.members : [];
+  var reqsArr = (messObj && Array.isArray(messObj.requests)) ? messObj.requests : [];
+  var exists = function(uidCand) {
+    return membersArr.some(function(x) { return x && x.uid === uidCand; }) ||
+           reqsArr.some(function(r) { return r && r.uid === uidCand; });
+  };
+  while (exists(cand)) { cand = base.slice(0, 12) + '_' + idx; idx++; }
+  return cand;
+}
+
+function getSlots() {
+  var m = M();
+  if (!m || !Array.isArray(m.slots) || !m.slots.length) return ['l', 'd'];
+  return m.slots.filter(function(sSlot) { return sSlot === 'b' || sSlot === 'l' || sSlot === 'd'; });
+}
+function toggleSlot(sl) {
+  var m = M(); if (!m) return;
+  var cur = getSlots();
+  if (cur.indexOf(sl) >= 0) {
+    if (cur.length <= 1) return err(t('errAtLeastOneMeal'));
+    m.slots = cur.filter(function(x) { return x !== sl; });
+  } else {
+    m.slots = ['b', 'l', 'd'].filter(function(x) { return cur.indexOf(x) >= 0 || x === sl; });
+  }
+  S.err = ''; save(); render();
+}
+function menuOn(ymd) {
+  var m = M(); if (!m) return { b: '', l: '', d: '' };
+  if (m.dmenu && m.dmenu[ymd]) return m.dmenu[ymd];
+  var p = String(ymd || td()).split('-');
+  var w = (new Date(Number(p[0]) || 2026, (Number(p[1]) || 1) - 1, Number(p[2]) || 1).getDay() + 1) % 7;
+  return (Array.isArray(m.menu) && m.menu[w]) || { b: '', l: '', d: '' };
+}
+function statusText(st, cnt, sc) {
+  var num = n1(cnt);
+  if (!st) return num;
+  if (sc === 1) return st === 'full' ? 'H' : num;
+  if (sc === 2) {
+    if (st === 'full') return 'HH';
+    if (st === 'after') return num + ' H';
+    if (st === 'before') return 'H ' + num;
+    return num;
+  }
+  if (st === 'full') return 'HHH';
+  if (st === 'after') return num + ' H';
+  if (st === 'after2') return num + ' H H';
+  if (st === 'mid') return cnt === 2 ? '1 H 1' : (cnt === 1 ? '0.5 H 0.5' : num + ' H');
+  if (st === 'before') return 'H ' + num;
+  if (st === 'before2') return 'H H ' + num;
+  return num;
+}
+function fmtStatusHtml(st, cnt, sc) {
+  var txt = statusText(st, cnt, sc);
+  if (!st) return esc(txt);
+  return txt.split(/(H+)/g).map(function(part) {
+    return /^H+$/.test(part) ? '<span class="h-badge">' + part + '</span>' : esc(part);
+  }).join('');
+}
+function absentMealsOn(st, cnt, sc) {
+  if (!st) return 0;
+  if (sc === 1) return st === 'full' ? 1 : 0;
+  if (sc === 2) return (st === 'full' || st === 'after' || st === 'before') ? 1 : 0;
+  if (st === 'full') return 2;
+  if (st === 'after' || st === 'after2' || st === 'mid' || st === 'before' || st === 'before2') return 1;
+  return 0;
+}
+function getAbs(u) {
+  if (!u) return 0;
+  var m = M(), extraDays = Number(u.absent) || 0, sc = getSlots().length, sum = extraDays * sc;
+  if (m && m.home) {
+    for (var d in m.home) {
+      if (Object.prototype.hasOwnProperty.call(m.home, d)) {
+        var st = m.home[d] && m.home[d][u.uid];
+        if (st) {
+          var cnt = Number((m.meals && m.meals[d] && m.meals[d][u.uid]) || 0);
+          sum += absentMealsOn(st, cnt, sc);
+        }
+      }
+    }
+  }
+  return sum;
+}
+
+async function hp(mid, id, pw) {
+  var rawStr = String(mid || '') + ':' + String(id || '') + ':' + String(pw || '');
+  try {
+    if (window.crypto && window.crypto.subtle && typeof TextEncoder !== 'undefined') {
+      var b = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(rawStr));
+      return Array.from(new Uint8Array(b)).map(function(x) { return x.toString(16).padStart(2, '0'); }).join('');
+    }
+  } catch (e) {}
+  var h1 = 0x811c9dc5;
+  for (var i = 0; i < rawStr.length; i++) {
+    h1 ^= rawStr.charCodeAt(i);
+    h1 = Math.imul(h1, 0x01000193);
+  }
+  return (h1 >>> 0).toString(16).padStart(8, '0');
+}
+
+function lockLeft() {
+  try {
+    var f = JSON.parse(localStorage.getItem('device_fail') || '{}');
+    return f && f.until && f.until > Date.now() ? f.until - Date.now() : 0;
+  } catch (e) { return 0; }
+}
+function failed() {
+  try {
+    var f = JSON.parse(localStorage.getItem('device_fail') || '{}');
+    f.c = (f.until && f.until > Date.now() ? Number(f.c) || 0 : 0) + 1;
+    if (f.c >= 5) { f.until = Date.now() + 60000; f.c = 0; }
+    localStorage.setItem('device_fail', JSON.stringify(f));
+  } catch (e) {}
+}
+
+// EmailJS client-side verification configuration & delivery
+function getEmailJsCfg() {
+  try {
+    var raw = JSON.parse(localStorage.getItem(EMAILJS_CFG_KEY) || 'null');
+    if (raw && typeof raw === 'object') {
+      return {
+        publicKey: String(raw.publicKey || '').trim(),
+        serviceId: String(raw.serviceId || '').trim(),
+        templateId: String(raw.templateId || '').trim()
+      };
+    }
+  } catch (e) {}
+  return { publicKey: '', serviceId: '', templateId: '' };
+}
+function hasEmailJsCfg(cfg) {
+  var c = cfg || getEmailJsCfg();
+  return !!(c.publicKey && c.serviceId && c.templateId);
+}
+function saveEmailJsCfg() {
+  var pkEl = document.getElementById('ejs_pk');
+  var svEl = document.getElementById('ejs_sv');
+  var tpEl = document.getElementById('ejs_tp');
+  var nextCfg = {
+    publicKey: pkEl && typeof pkEl.value === 'string' ? pkEl.value.trim() : '',
+    serviceId: svEl && typeof svEl.value === 'string' ? svEl.value.trim() : '',
+    templateId: tpEl && typeof tpEl.value === 'string' ? tpEl.value.trim() : ''
+  };
+  if (!nextCfg.publicKey || !nextCfg.serviceId || !nextCfg.templateId) {
+    return err(t('errEjsIncomplete'));
+  }
+  try { localStorage.setItem(EMAILJS_CFG_KEY, JSON.stringify(nextCfg)); } catch (e) { return err(t('errStorageFull')); }
+  S.ejsOpen = false;
+  S.err = '';
+  if (S.verify && S.screen === 'verify_email') {
+    sendVerificationEmailNow(false);
+    return;
+  }
+  render();
+}
+function clearEmailJsCfg() {
+  try { localStorage.removeItem(EMAILJS_CFG_KEY); } catch (e) {}
+  S.err = '';
+  render();
+}
+function loadEmailJsSdk() {
+  return new Promise(function(resolve, reject) {
+    if (window.emailjs && typeof window.emailjs.send === 'function') {
+      return resolve(window.emailjs);
+    }
+    var existing = document.getElementById('emailjs-sdk-script');
+    if (existing) {
+      existing.addEventListener('load', function() {
+        if (window.emailjs && typeof window.emailjs.send === 'function') resolve(window.emailjs);
+        else reject(new Error('EmailJS SDK unavailable'));
+      }, { once: true });
+      existing.addEventListener('error', function() {
+        reject(new Error('Failed to load EmailJS SDK'));
+      }, { once: true });
+      return;
+    }
+    var sc = document.createElement('script');
+    sc.id = 'emailjs-sdk-script';
+    sc.src = 'https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js';
+    sc.async = true;
+    sc.onload = function() {
+      if (window.emailjs && typeof window.emailjs.send === 'function') resolve(window.emailjs);
+      else reject(new Error('EmailJS SDK unavailable'));
+    };
+    sc.onerror = function() { reject(new Error('Failed to load EmailJS SDK')); };
+    if (document.head) document.head.appendChild(sc);
+  });
+}
+async function sendVerificationEmailNow(forceNewCode) {
+  if (!S.verify) return go('login');
+  var cfg = getEmailJsCfg();
+  if (!hasEmailJsCfg(cfg)) {
+    S.ejsOpen = true;
+    return err(t('errEjsNotConfigured'));
+  }
+  if (forceNewCode || !S.verify.code) {
+    S.verify.code = genCode();
+    var m = DB[S.verify.mid];
+    if (m && Array.isArray(m.requests)) {
+      var req = m.requests.filter(function(r) { return r && normEmail(r.email) === normEmail(S.verify.email); })[0];
+      if (req) { req.code = S.verify.code; save(); }
+    }
+  }
+  S.sendingCode = true;
+  S.err = '';
+  render();
+  try {
+    var ejs = await loadEmailJsSdk();
+    var messObj = DB[S.verify.mid];
+    var messTitle = (messObj && messObj.name) || S.verify.mid;
+    var templateParams = {
+      to_email: S.verify.email,
+      code: S.verify.code,
+      mess_name: messTitle
+    };
+    await ejs.send(cfg.serviceId, cfg.templateId, templateParams, { publicKey: cfg.publicKey });
+    S.verify.sent = true;
+    S.sendingCode = false;
+    S.err = '';
+    render();
+  } catch (e) {
+    S.sendingCode = false;
+    var detail = (e && (e.text || e.message)) || 'EmailJS delivery failed';
+    err(t('errEjsSendFailed', { reason: detail }));
+  }
+}
+
+function savePending(mid, uid, email) {
+  S.pend = { mid: mid, uid: uid, email: normEmail(email) };
+  try { localStorage.setItem('mess_pending_req', JSON.stringify(S.pend)); } catch (e) {}
+}
+function clearPending() {
+  S.pend = null;
+  try { localStorage.removeItem('mess_pending_req'); } catch (e) {}
+}
+function isPending() {
+  if (!S.pend || !DB[S.pend.mid]) return false;
+  var m = DB[S.pend.mid];
+  return Array.isArray(m.requests) && m.requests.some(function(r) {
+    return r && (r.uid === S.pend.uid || (S.pend.email && normEmail(r.email) === normEmail(S.pend.email)));
+  });
+}
+function isBlockedUser() {
+  if (!S.mid || !S.uid || !DB[S.mid] || !Array.isArray(DB[S.mid].members)) return false;
+  var u = DB[S.mid].members.filter(function(x) { return x && x.uid === S.uid; })[0];
+  return !!(u && u.blocked);
+}
+
+function go(s) {
+  if (isPending() && ['dash', 'members', 'menu', 'bajar', 'messages', 'admin'].indexOf(s) >= 0) { s = 'pending_lock'; }
+  if (isBlockedUser() && ['dash', 'members', 'menu', 'bajar', 'messages', 'admin'].indexOf(s) >= 0) { s = 'blocked'; }
+  S.screen = s;
+  S.menuOpen = false;
+  if (s !== 'admin') S.admin = false;
+  if (s !== 'verify_email') { S.verify = null; S.ejsOpen = false; S.sendingCode = false; }
+  S.err = '';
+  S.confirm = false;
+  S.pw = false;
+  S.depm = null;
+  S.top = true;
+  render();
+}
+
+function enter(mid, uid) {
+  clearPending();
+  S.verify = null;
+  S.ejsOpen = false;
+  S.sendingCode = false;
+  var m = DB[mid];
+  var mem = m && Array.isArray(m.members) ? m.members.filter(function(x) { return x && x.uid === uid; })[0] : null;
+  S.mid = mid;
+  S.uid = uid;
+  S.email = mem ? normEmail(mem.email) : '';
+  S.admin = false;
+  S.mdate = td();
+  S.hdate = td();
+  S.draft = [];
+  S.buyer = '';
+  S.tab = 'members';
+  S.lmonth = '';
+  S.mm = '';
+  S.bm = '';
+  if (mem && mem.blocked) {
+    try { localStorage.removeItem('device_session'); } catch (e) {}
+    return go('blocked');
+  }
+  try {
+    localStorage.setItem('device_session', JSON.stringify({ mid: mid, uid: uid, email: S.email, h: (mem && mem.h) || '' }));
+  } catch (e) {}
+  try {
+    if (mem) { mem.logins = (Number(mem.logins) || 0) + 1; mem.lastLogin = Date.now(); save(); }
+  } catch (e) {}
+  go('dash');
+}
+
+function logout() {
+  S.mid = null;
+  S.uid = null;
+  S.email = '';
+  S.admin = false;
+  S.verify = null;
+  S.ejsOpen = false;
+  S.sendingCode = false;
+  clearPending();
+  try { localStorage.removeItem('device_session'); } catch (e) {}
+  go('login');
+}
+
+async function login() {
+  var w = lockLeft();
+  if (w > 0) return err(t('errTooManyAttempts', { min: Math.ceil(w / 60000) }));
+  var mid = v('mid'), em = normEmail(v('uid'));
+  var pwEl = document.getElementById('pw'), pw = pwEl && typeof pwEl.value === 'string' ? pwEl.value : '';
+  if (!mid || !em || !pw) return err(t('errFillJoin'));
+  if (!isValidEmail(em)) return err(t('errInvalidEmail'));
+  var m = DB[mid];
+  if (!m) return err(t('errNoMessFound', { mid: mid }));
+  var pwHash = await hp(mid, em, pw);
+
+  var bad = function() {
+    failed();
+    return err(t('errWrongLogin'));
+  };
+
+  m.members = Array.isArray(m.members) ? m.members : [];
+  m.requests = Array.isArray(m.requests) ? m.requests : [];
+
+  var u = m.members.filter(function(x) { return x && normEmail(x.email) === em; })[0];
+  if (u) {
+    if (u.blocked) {
+      try { localStorage.removeItem('device_fail'); } catch (e) {}
+      S.mid = m.id; S.uid = u.uid; S.email = em;
+      return go('blocked');
+    }
+    if (u.h) {
+      if (pwHash !== u.h) return bad();
+      try { localStorage.removeItem('device_fail'); } catch (e) {}
+      return enter(m.id, u.uid);
+    }
+    if (pw.length < 4) return err(t('errPwLen'));
+    u.h = pwHash;
+    save();
+    try { localStorage.removeItem('device_fail'); } catch (e) {}
+    return enter(m.id, u.uid);
+  }
+
+  var req = m.requests.filter(function(x) { return x && normEmail(x.email) === em; })[0];
+  if (req) {
+    if (req.h && pwHash !== req.h) return bad();
+    try { localStorage.removeItem('device_fail'); } catch (e) {}
+    if (req.verified === false) {
+      var code = req.code || genCode();
+      req.code = code;
+      req.h = req.h || pwHash;
+      save();
+      S.verify = { mid: m.id, uid: req.uid, name: req.name, email: em, h: req.h, code: code, sent: false };
+      go('verify_email');
+      if (hasEmailJsCfg()) sendVerificationEmailNow(false);
+      return;
+    }
+    if (!req.h) req.h = pwHash;
+    save();
+    savePending(m.id, req.uid, req.email);
+    return go('pending_lock');
+  }
+
+  if (pw.length < 4) return err(t('errPwLen'));
+  try { localStorage.removeItem('device_fail'); } catch (e) {}
+  var newUid = uniqueUidForEmail(m, em);
+  var newName = nameFromEmail(em);
+  var vCode = genCode();
+  S.verify = { mid: m.id, uid: newUid, name: newName, email: em, h: pwHash, code: vCode, sent: false };
+  go('verify_email');
+  if (hasEmailJsCfg()) sendVerificationEmailNow(false);
+}
+
+function resendVerifyCode() {
+  if (!S.verify) return go('login');
+  sendVerificationEmailNow(true);
+}
+
+function confirmEmailVerification() {
+  if (!S.verify) return go('login');
+  var entered = v('vcode');
+  if (!entered || !S.verify.code || entered !== S.verify.code) return err(t('errInvalidVerifyCode'));
+  var m = DB[S.verify.mid];
+  if (!m) { S.verify = null; return go('login'); }
+  m.members = Array.isArray(m.members) ? m.members : [];
+  m.requests = Array.isArray(m.requests) ? m.requests : [];
+  var em = normEmail(S.verify.email);
+  var existingMember = m.members.filter(function(x) { return x && normEmail(x.email) === em; })[0];
+  if (existingMember) {
+    if (S.verify.h) existingMember.h = S.verify.h;
+    save();
+    S.verify = null;
+    if (existingMember.blocked) { S.mid = m.id; S.uid = existingMember.uid; S.email = em; return go('blocked'); }
+    return enter(m.id, existingMember.uid);
+  }
+  var req = m.requests.filter(function(r) { return r && normEmail(r.email) === em; })[0];
+  if (!req) {
+    req = {
+      id: nid(),
+      uid: S.verify.uid || uniqueUidForEmail(m, em),
+      name: S.verify.name || nameFromEmail(em),
+      email: em,
+      room: '-',
+      h: S.verify.h,
+      verified: true,
+      d: td()
+    };
+    m.requests.push(req);
+  } else {
+    req.verified = true;
+    if (S.verify.h) req.h = S.verify.h;
+    delete req.code;
+  }
+  save();
+  var targetMid = m.id, targetUid = req.uid, targetEmail = req.email;
+  S.verify = null;
+  savePending(targetMid, targetUid, targetEmail);
+  go('pending_lock');
+}
+
+function updatePendingName() {
+  if (!S.pend || !DB[S.pend.mid]) return;
+  var m = DB[S.pend.mid];
+  var req = (Array.isArray(m.requests) ? m.requests : []).filter(function(r) {
+    return r && (r.uid === S.pend.uid || (S.pend.email && normEmail(r.email) === normEmail(S.pend.email)));
+  })[0];
+  var nm = v('pname');
+  if (!req || !nm) return;
+  req.name = nm;
+  save();
+  S.err = '';
+  render();
+}
+
+function refreshPending() {
+  try {
+    var parsed = JSON.parse(localStorage.getItem('mess_db3') || 'null');
+    if (parsed && typeof parsed === 'object') DB = parsed;
+  } catch (e) {}
+  if (!S.pend) return go('login');
+  var m = DB[S.pend.mid];
+  if (!m) { clearPending(); return go('login'); }
+  m.members = Array.isArray(m.members) ? m.members : [];
+  m.requests = Array.isArray(m.requests) ? m.requests : [];
+  var mem = m.members.filter(function(x) {
+    return x && (x.uid === S.pend.uid || (S.pend.email && normEmail(x.email) === normEmail(S.pend.email)));
+  })[0];
+  if (mem) {
+    var mid = m.id, uid = mem.uid;
+    clearPending();
+    if (mem.blocked) {
+      S.mid = mid; S.uid = uid; S.email = mem.email; S.admin = false;
+      return go('blocked');
+    }
+    if (mem.h) return enter(mid, uid);
+    S.pend = { mid: mid, uid: uid, email: mem.email };
+    return go('activate');
+  }
+  var stillReq = m.requests.some(function(r) {
+    return r && (r.uid === S.pend.uid || (S.pend.email && normEmail(r.email) === normEmail(S.pend.email)));
+  });
+  if (stillReq) return err(t('errStillPending'));
+  clearPending();
+  return err(t('errReqDeclined'));
+}
+
+async function activate() {
+  var p1El = document.getElementById('p1'), p2El = document.getElementById('p2');
+  var a = p1El && typeof p1El.value === 'string' ? p1El.value : '';
+  var b = p2El && typeof p2El.value === 'string' ? p2El.value : '';
+  var m = S.pend && DB[S.pend.mid];
+  var mem = m && Array.isArray(m.members) ? m.members.filter(function(x) {
+    return x && (x.uid === S.pend.uid || (S.pend.email && normEmail(x.email) === normEmail(S.pend.email)));
+  })[0] : null;
+  if (!mem) { clearPending(); return go('login'); }
+  if (mem.blocked) { clearPending(); S.mid = m.id; S.uid = mem.uid; S.email = mem.email; return go('blocked'); }
+  if (mem.h) { clearPending(); return enter(m.id, mem.uid); }
+  if (a.length < 4) return err(t('errPwLen'));
+  if (a !== b) return err(t('errPwMismatch'));
+  var em = normEmail(mem.email) || (mem.uid + '@mess.local');
+  mem.email = em;
+  mem.h = await hp(m.id, em, a);
+  save();
+  enter(m.id, mem.uid);
+}
+
+async function create() {
+  var name = v('mn'), id = v('mi'), an = v('mname'), em = normEmail(v('memail')), au = '';
+  var mpEl = document.getElementById('mp'), maEl = document.getElementById('ma');
+  var pw = mpEl && typeof mpEl.value === 'string' ? mpEl.value : '';
+  var ap = maEl && typeof maEl.value === 'string' ? maEl.value : '';
+  if (!name || !id || !an || !em || !pw || !ap) return err(t('errFillAll'));
+  if (!isValidEmail(em)) return err(t('errInvalidEmail'));
+  au = uniqueUidForEmail(null, em);
+  if (ap.length < 4) return err(t('errAdminPwLen'));
+  if (pw.length < 4) return err(t('errPwLen'));
+  if (Object.prototype.hasOwnProperty.call(DB, id)) return err(t('errMessIdTaken'));
+  DB[id] = {
+    id: id,
+    name: name,
+    slots: ['l', 'd'],
+    ap: await hp(id, '__admin__', ap),
+    members: [{ uid: au, name: an, email: em, room: '-', absent: 0, blocked: false, admin: true, dep: [], h: await hp(id, em, pw) }],
+    requests: [],
+    msgs: [],
+    meals: {},
+    home: {},
+    bajar: [],
+    extra: [],
+    audit: { cycle: 30, buwa: 5, pct: 70 },
+    notes: [],
+    menu: DAYS.map(function() { return { b: '', l: '', d: '' }; }),
+    dmenu: {}
+  };
+  save();
+  enter(id, au);
+  S.screen = 'admin';
+  S.admin = true;
+  render();
+}
+
+function renMem(i, nm) {
+  var m = M(); if (!m || !Array.isArray(m.members)) return;
+  var u = m.members[i];
+  if (!u || !String(nm || '').trim()) return;
+  if (u.blocked) return err(t('errIdBlocked'));
+  if (!u.h) return err(t('errLockedPerm', { name: u.name }));
+  u.name = String(nm).trim();
+  save(); render();
+}
+function photo(i, inp) {
+  var m = M(); if (!m || !Array.isArray(m.members)) return;
+  var u = m.members[i], f = inp && inp.files && inp.files[0];
+  if (!u || !f) return;
+  if (u.blocked) return err(t('errIdBlocked'));
+  if (!u.h) return err(t('errLockedPerm', { name: u.name }));
+  if (!/^image\//.test(f.type) || f.size > 15728640) return err(t('errPicType'));
+  var r = new FileReader();
+  r.onload = function() {
+    var im = new Image();
+    im.onload = function() {
+      var s = Math.min(300 / Math.max(im.width || 1, im.height || 1), 1), c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round((im.width || 1) * s));
+      c.height = Math.max(1, Math.round((im.height || 1) * s));
+      var ctx = c.getContext('2d');
+      if (!ctx) return err(t('errPicOpen'));
+      ctx.drawImage(im, 0, 0, c.width, c.height);
+      u.pic = c.toDataURL('image/jpeg', 0.82);
+      try { save(); } catch (e) { delete u.pic; return err(t('errStorageFull')); }
+      S.err = ''; render();
+    };
+    im.onerror = function() { err(t('errPicOpen')); };
+    im.src = r.result;
+  };
+  r.readAsDataURL(f);
+}
+
+function calc() {
+  var m = M();
+  if (!m) return { tb: 0, te: 0, per: 0, tbill: 0, rate: 0, dep: 0, rows: [] };
+  m.members = Array.isArray(m.members) ? m.members : [];
+  m.bajar = Array.isArray(m.bajar) ? m.bajar : [];
+  m.extra = Array.isArray(m.extra) ? m.extra : [];
+  m.meals = m.meals && typeof m.meals === 'object' ? m.meals : {};
+  var a = m.audit || { cycle: 30, buwa: 5, pct: 70 }, sc = getSlots().length;
+  var tb = m.bajar.reduce(function(s, b) {
+    var lines = (b && Array.isArray(b.lines)) ? b.lines : [];
+    return s + lines.reduce(function(x, l) { return x + (Number(l && l.a) || 0); }, 0);
+  }, 0);
+  var te = m.extra.reduce(function(s, e) { return s + (Number(e && e.a) || 0); }, 0);
+  var per = m.members.length ? te / m.members.length : 0;
+  var totalMeals = (Number(a.cycle) || 30) * sc;
+  var rows = m.members.map(function(u) {
+    var act = 0;
+    for (var d in m.meals) {
+      if (Object.prototype.hasOwnProperty.call(m.meals, d) && m.meals[d]) {
+        act += Number(m.meals[d][u.uid] || 0);
+      }
+    }
+    var abs = getAbs(u);
+    var days = Math.max(0, totalMeals - abs);
+    var req = Math.ceil(days * (Number(a.pct) || 0) / 100);
+    var min = Math.max(0, req - (Number(a.buwa) || 0));
+    var bill = Math.max(act, min);
+    var depList = Array.isArray(u.dep) ? u.dep : [];
+    var dep = depList.reduce(function(s, x) { return s + (Number(x && x.a) || 0); }, 0);
+    return { u: u, act: act, abs: abs, days: days, req: req, min: min, bill: bill, dep: dep };
+  });
+  var tbill = rows.reduce(function(s, r) { return s + r.bill; }, 0);
+  var rate = tbill ? tb / tbill : 0;
+  rows.forEach(function(r) {
+    r.cost = r.bill * rate;
+    r.bal = r.dep - (r.cost + per);
+  });
+  return {
+    tb: tb,
+    te: te,
+    per: per,
+    tbill: tbill,
+    rate: rate,
+    dep: rows.reduce(function(s, r) { return s + r.dep; }, 0),
+    rows: rows
+  };
+}
+
+async function boot() {
+  try {
+    document.documentElement.lang = LANG;
+    document.title = t('title');
+    if (!DB || typeof DB !== 'object' || !DB.demo) {
+      DB = cloneSeed();
+    }
+    var defEmails = {
+      rahim: 'rahim@mess.local',
+      karim: 'karim@mess.local',
+      sumon: 'sumon@mess.local',
+      tamim: 'tamim@mess.local',
+      admin: 'admin@mess.local'
+    };
+    for (var k in DB) {
+      if (!Object.prototype.hasOwnProperty.call(DB, k)) continue;
+      var m = DB[k];
+      if (!m || typeof m !== 'object') continue;
+      m.members = Array.isArray(m.members) ? m.members : [];
+      m.meals = m.meals && typeof m.meals === 'object' ? m.meals : {};
+      m.bajar = Array.isArray(m.bajar) ? m.bajar : [];
+      m.extra = Array.isArray(m.extra) ? m.extra : [];
+      m.notes = Array.isArray(m.notes) ? m.notes : [];
+      m.menu = Array.isArray(m.menu) && m.menu.length ? m.menu : DAYS.map(function() { return { b: '', l: '', d: '' }; });
+      m.audit = m.audit && typeof m.audit === 'object' ? m.audit : { cycle: 30, buwa: 5, pct: 70 };
+
+      var a = m.members.filter(function(x) { return x && x.uid === 'admin'; })[0];
+      if (!a && k === 'demo') {
+        a = { uid: 'admin', name: 'Nadim', email: 'admin@mess.local', room: '-', absent: 0, blocked: false, admin: true, dep: [], h: '' };
+        m.members.unshift(a);
+      }
+      if (a) { a.admin = true; if (k === 'demo' && a.name === 'Admin') a.name = 'Nadim'; }
+      if (!Array.isArray(m.requests)) {
+        m.requests = (k === 'demo' && !m.members.some(function(x) { return x && x.uid === 'tamim'; }))
+          ? [{ id: 'req1', uid: 'tamim', name: 'Tamim', email: 'tamim@mess.local', room: '104', verified: true, d: '2026-04-14' }]
+          : [];
+      }
+      m.requests.forEach(function(r) {
+        if (!r) return;
+        if (!r.email) r.email = defEmails[r.uid] || (r.uid + '@mess.local');
+        else r.email = normEmail(r.email);
+        if (r.verified === undefined) r.verified = true;
+      });
+      if (k === 'demo') {
+        for (var ri = 0; ri < m.requests.length; ri++) {
+          if (m.requests[ri] && !m.requests[ri].h) m.requests[ri].h = await hp(k, m.requests[ri].email, '1234');
+        }
+      }
+      m.members.forEach(function(x) {
+        if (!x) return;
+        if (!Array.isArray(x.dep)) x.dep = [];
+        if (x.blocked === undefined) x.blocked = false;
+        if (!x.email) x.email = defEmails[x.uid] || (x.uid + '@mess.local');
+        else x.email = normEmail(x.email);
+      });
+      if (k === 'demo') {
+        for (var mi = 0; mi < m.members.length; mi++) {
+          var dmUser = m.members[mi];
+          if (dmUser && (dmUser.uid === 'rahim' || dmUser.uid === 'karim' || dmUser.uid === 'sumon' || dmUser.uid === 'admin') && !dmUser.h) {
+            dmUser.h = await hp(k, dmUser.email, '1234');
+          }
+        }
+      }
+      if (a && !a.h && m.pass) a.h = await hp(k, a.email, m.pass);
+      if (!m.ap && k === 'demo') m.ap = await hp('demo', '__admin__', '1234');
+      if (!Array.isArray(m.msgs)) {
+        m.msgs = [];
+        if (k === 'demo') {
+          var dn1 = Date.now();
+          m.msgs = [
+            { id: 'm1', uid: 'karim', t: dn1 - 7200000, text: 'Bajar tomorrow morning. Tell me if you need anything extra.' },
+            { id: 'm2', uid: 'rahim', t: dn1 - 3600000, text: 'Please add eggs and onions.' }
+          ];
+        }
+      }
+      if (!m.home || typeof m.home !== 'object') m.home = {};
+      if (!Array.isArray(m.slots) || !m.slots.length) m.slots = ['l', 'd'];
+      if (k === 'demo') {
+        m.menu.forEach(function(r, i) {
+          if (r && r.b === undefined) r.b = ['Paratha, egg', 'Khichuri', 'Bread, banana', 'Paratha, vegetables', 'Puri, halwa', 'Bread, egg', 'Roti, dal'][i] || '';
+        });
+      }
+      m.menu.forEach(function(r) { if (r && r.b === undefined) r.b = ''; });
+      if (!m.dmenu || typeof m.dmenu !== 'object') {
+        m.dmenu = {};
+        if (m.menu.some(function(r) { return r && (r.b || r.l || r.d); })) {
+          var ym = td().slice(0, 7), nd = new Date(+ym.slice(0, 4), +ym.slice(5, 7), 0).getDate();
+          for (var dd = 1; dd <= nd; dd++) {
+            var w = (new Date(+ym.slice(0, 4), +ym.slice(5, 7) - 1, dd).getDay() + 1) % 7;
+            var menuRow = m.menu[w] || {};
+            m.dmenu[ym + '-' + p2(dd)] = { b: menuRow.b || '', l: menuRow.l || '', d: menuRow.d || '' };
+          }
+        }
+      }
+      if (m.pass) delete m.pass;
+    }
+    save();
+    try {
+      var o = JSON.parse(localStorage.getItem('device_session') || 'null');
+      if (o && DB[o.mid] && Array.isArray(DB[o.mid].members)) {
+        var mem = DB[o.mid].members.filter(function(x) {
+          return x && (x.uid === o.uid || (o.email && normEmail(x.email) === normEmail(o.email)));
+        })[0];
+        if (mem && mem.h && mem.h === o.h) {
+          S.mid = o.mid; S.uid = mem.uid; S.email = mem.email; S.admin = false;
+          S.screen = mem.blocked ? 'blocked' : 'dash';
+        }
+      }
+      if (S.screen === 'login') {
+        var p = JSON.parse(localStorage.getItem('mess_pending_req') || 'null');
+        if (p && DB[p.mid]) {
+          var pm = DB[p.mid];
+          pm.members = Array.isArray(pm.members) ? pm.members : [];
+          if (Array.isArray(pm.requests) && pm.requests.some(function(r) {
+            return r && (r.uid === p.uid || (p.email && normEmail(r.email) === normEmail(p.email)));
+          })) {
+            S.pend = { mid: p.mid, uid: p.uid, email: p.email || '' };
+            S.screen = 'pending_lock';
+          } else {
+            var amem = pm.members.filter(function(x) {
+              return x && (x.uid === p.uid || (p.email && normEmail(x.email) === normEmail(p.email)));
+            })[0];
+            clearPending();
+            if (amem) {
+              if (amem.blocked) { S.mid = p.mid; S.uid = amem.uid; S.email = amem.email; S.screen = 'blocked'; }
+              else if (amem.h) { enter(p.mid, amem.uid); return; }
+              else { S.pend = { mid: p.mid, uid: amem.uid, email: amem.email }; S.screen = 'activate'; }
+            }
+          }
+        }
+      }
+    } catch (e) {}
+  } catch (e) {
+    S.screen = 'login';
+    S.err = '';
+  }
+  render();
+}
+
+function resetPw(i) {
+  var m = M(); if (!m || !Array.isArray(m.members)) return;
+  var target = m.members[i];
+  if (!target || target.uid === S.uid) return;
+  target.h = ''; save(); render();
+}
+
+function setTab(tVal) { S.tab = tVal; S.err = ''; S.top = true; render(); }
+function adj(i, d) {
+  var m = M(); if (!m || !Array.isArray(m.members)) return;
+  var u = m.members[i], tDate = S.mdate;
+  m.meals = m.meals && typeof m.meals === 'object' ? m.meals : {};
+  var ml = m.meals;
+  if (!u) return;
+  if (u.blocked) return err(t('errIdBlocked'));
+  if (!u.h) return err(t('errLockedPerm', { name: u.name }));
+  ml[tDate] = ml[tDate] || {};
+  ml[tDate][u.uid] = Math.max(0, (Number(ml[tDate][u.uid]) || 0) + d);
+  if (m.home && m.home[tDate] && m.home[tDate][u.uid] === 'full' && ml[tDate][u.uid] > 0) delete m.home[tDate][u.uid];
+  save(); render();
+}
+function setHome(i, st) {
+  var m = M(); if (!m || !Array.isArray(m.members)) return;
+  var u = m.members[i], tDate = S.mdate;
+  if (!u) return;
+  if (u.blocked) return err(t('errIdBlocked'));
+  if (!u.h) return err(t('errLockedPerm', { name: u.name }));
+  m.home = m.home || {};
+  m.home[tDate] = m.home[tDate] || {};
+  m.meals = m.meals || {};
+  if (!st) {
+    delete m.home[tDate][u.uid];
+  } else {
+    m.home[tDate][u.uid] = st;
+    if (st === 'full') { m.meals[tDate] = m.meals[tDate] || {}; m.meals[tDate][u.uid] = 0; }
+  }
+  save(); render();
+}
+function approveReq(id) {
+  var m = M(); if (!m) return;
+  m.members = Array.isArray(m.members) ? m.members : [];
+  m.requests = Array.isArray(m.requests) ? m.requests : [];
+  var idx = m.requests.findIndex(function(r) { return r && r.id === id; });
+  if (idx < 0) return;
+  var req = m.requests[idx];
+  var rem = normEmail(req.email) || (req.uid + '@mess.local');
+  if (m.members.some(function(x) { return x && (x.uid === req.uid || normEmail(x.email) === rem); })) {
+    m.requests.splice(idx, 1); save(); return err(t('errUidDupOnApprove'));
+  }
+  m.members.push({ uid: req.uid, name: req.name, email: rem, room: req.room || '-', absent: 0, blocked: false, dep: [], h: req.h || '' });
+  m.requests.splice(idx, 1);
+  save(); S.err = ''; render();
+}
+function rejectReq(id) {
+  var m = M(); if (!m) return;
+  m.requests = (Array.isArray(m.requests) ? m.requests : []).filter(function(r) { return r && r.id !== id; });
+  save(); S.err = ''; render();
+}
+function toggleBlock(i) {
+  var m = M(); if (!m || !Array.isArray(m.members)) return;
+  var u = m.members[i];
+  if (!u || u.uid === S.uid) return err(t('errBlockSelf'));
+  u.blocked = !u.blocked;
+  save(); S.err = ''; render();
+}
+function delMem(i) {
+  var m = M(); if (!m || !Array.isArray(m.members)) return;
+  if (!m.members[i] || m.members[i].uid === S.uid) return err(t('errDelSelf'));
+  m.members.splice(i, 1); save(); render();
+}
+function delDep(u, id) {
+  var m = M(); if (!m || !Array.isArray(m.members)) return;
+  var mem = m.members.filter(function(x) { return x && x.uid === u; })[0];
+  if (!mem) return;
+  if (mem.blocked) return err(t('errIdBlocked'));
+  if (!mem.h) return err(t('errLockedMemPerm'));
+  mem.dep = (Array.isArray(mem.dep) ? mem.dep : []).filter(function(x) { return x && x.id !== id; }); save(); render();
+}
+function tog(i) {
+  var k = COMMON[i]; if (!k) return;
+  var j = S.draft.findIndex(function(l) { return l && l.n === k; });
+  if (j >= 0) S.draft.splice(j, 1); else S.draft.push({ n: k, a: '' });
+  render();
+}
+function addCustom() {
+  var k = v('cn'); if (!k) return err(t('errItemName'));
+  if (S.draft.some(function(l) { return l && String(l.n).toLowerCase() === k.toLowerCase(); })) return err(t('errItemDup'));
+  S.draft.push({ n: k, a: '' }); S.err = ''; render();
+}
+function dAmt(i, x) {
+  if (!S.draft[i]) return;
+  S.draft[i].a = x;
+  var totVal = S.draft.reduce(function(s, l) { return s + (parseFloat(l && l.a) || 0); }, 0);
+  var el = document.getElementById('dtot');
+  if (el) el.textContent = mon(totVal);
+}
+function dDel(i) { S.draft.splice(i, 1); render(); }
+function recBajar() {
+  var m = M(); if (!m || !Array.isArray(m.members) || !m.members.length) return;
+  if (!S.draft.length) return err(t('errSelectItem'));
+  var lines = S.draft.map(function(l) { return { n: l.n, a: parseFloat(l && l.a) || 0 }; });
+  var badItem = lines.filter(function(l) { return l.a <= 0; })[0];
+  if (badItem) return err(t('errNeedsPrice', { name: itemLabel(badItem.n) }));
+  m.bajar = Array.isArray(m.bajar) ? m.bajar : [];
+  m.bajar.unshift({ id: nid(), d: td(), by: S.buyer || m.members[0].uid, lines: lines });
+  save(); S.draft = []; S.err = ''; render();
+}
+function delBajar(id) {
+  var m = M(); if (!m) return;
+  m.bajar = (Array.isArray(m.bajar) ? m.bajar : []).filter(function(b) { return b && b.id !== id; });
+  save(); render();
+}
+function addEx() {
+  var m = M(); if (!m) return;
+  var nm = v('en'), eaVal = v('ea'), a = Number(eaVal);
+  if (!nm || !(a >= 0) || eaVal === '') return err(t('errBillInput'));
+  m.extra = Array.isArray(m.extra) ? m.extra : [];
+  m.extra.push({ id: nid(), n: nm, a: a }); save(); S.err = ''; render();
+}
+function exN(i, x) {
+  var m = M(); if (!m || !Array.isArray(m.extra) || !m.extra[i]) return;
+  if (String(x || '').trim()) { m.extra[i].n = String(x).trim(); save(); }
+}
+function exA(i, x) {
+  var m = M(); if (!m || !Array.isArray(m.extra) || !m.extra[i]) return;
+  m.extra[i].a = Math.max(0, parseFloat(x) || 0); save(); render();
+}
+function delEx(i) {
+  var m = M(); if (!m || !Array.isArray(m.extra)) return;
+  m.extra.splice(i, 1); save(); render();
+}
+function setAud() {
+  var m = M(); if (!m || !m.audit) return;
+  var c = parseInt(v('ac')), b = parseFloat(v('ab')), p = parseFloat(v('ap2')), a = m.audit;
+  if (c >= 1 && c <= 366) a.cycle = c;
+  if (b >= 0) a.buwa = b;
+  if (p >= 0 && p <= 100) a.pct = p;
+  save(); render();
+}
+function addNote() {
+  var m = M(); if (!m) return;
+  m.notes = Array.isArray(m.notes) ? m.notes : [];
+  m.notes.unshift({ id: nid(), x: '' }); save(); render();
+}
+function noteUpd(i, x) {
+  var m = M(); if (!m || !Array.isArray(m.notes) || !m.notes[i]) return;
+  m.notes[i].x = x; save();
+}
+function delNote(i) {
+  var m = M(); if (!m || !Array.isArray(m.notes)) return;
+  m.notes.splice(i, 1); save(); render();
+}
+function menuUpd(i, k, x) {
+  var m = M(); if (!m || !Array.isArray(m.menu) || !m.menu[i]) return;
+  m.menu[i][k] = x; save();
+}
+function resetAsk() {
+  var m = M(); if (!m) return;
+  if (!S.confirm) { S.confirm = true; return render(); }
+  m.members = (Array.isArray(m.members) ? m.members : []).filter(function(x) { return x && x.uid === S.uid; });
+  m.members.forEach(function(x) { x.dep = []; x.absent = 0; x.blocked = false; });
+  m.requests = []; m.msgs = []; m.dmenu = {}; m.meals = {}; m.home = {}; m.bajar = []; m.extra = [];
+  m.menu = DAYS.map(function() { return { b: '', l: '', d: '' }; });
+  save(); S.confirm = false; render();
+}
+async function adminEnter() {
+  var m = M(); if (!m) return;
+  var w = lockLeft(); if (w > 0) return err(t('errTooManyAttempts', { min: Math.ceil(w / 60000) }));
+  var agEl = document.getElementById('ag'), x = agEl && typeof agEl.value === 'string' ? agEl.value : '';
+  if (!m.ap || !x || (await hp(S.mid, '__admin__', x)) !== m.ap) { failed(); return err(t('errWrongAdminPw')); }
+  try { localStorage.removeItem('device_fail'); } catch (e) {}
+  var u = me();
+  if (u && !u.admin) { u.admin = true; save(); }
+  S.admin = true; S.err = ''; render();
+}
+async function pwAsk() {
+  var m = M(); if (!m) return;
+  if (!S.pw) { S.pw = true; return render(); }
+  var npEl = document.getElementById('np'), x = npEl && typeof npEl.value === 'string' ? npEl.value.trim() : '';
+  if (x.length < 4) return err(t('errNewAdminPwLen'));
+  m.ap = await hp(S.mid, '__admin__', x); save(); S.pw = false; S.err = ''; render();
+}
+
+function msgTime(tVal) {
+  var loc = LANG === 'bn' ? 'bn-BD' : 'en-US';
+  try {
+    return new Date(tVal).toLocaleString(loc, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+  } catch (e) { return ''; }
+}
+function chatIc() {
+  return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>';
+}
+function seenKey() { return 'device_msgseen_' + String(S.mid || '') + '_' + String(S.uid || ''); }
+function unread() {
+  var m = M(); if (!m || !Array.isArray(m.msgs)) return 0;
+  var tVal = 0; try { tVal = Number(localStorage.getItem(seenKey())) || 0; } catch (e) {}
+  return m.msgs.filter(function(x) { return x && x.t > tVal && x.uid !== S.uid; }).length;
+}
+function openMsgs() { go('messages'); }
+function msgItem(x, del) {
+  var m = M();
+  var membersArr = (m && Array.isArray(m.members)) ? m.members : [];
+  var u = membersArr.filter(function(item) { return item && item.uid === x.uid; })[0];
+  return '<div class="msg">' + (u ? avt(u, 'av s') : '<div class="av s">?</div>') +
+    '<div class="bd"><div><b>' + (u ? dn(u) : esc(t('formerMember'))) + '</b> <small style="color:var(--mute)">' + msgTime(x.t) + '</small></div><div class="tx">' + esc(x.text) + '</div></div>' +
+    (del ? '<button class="bad sm" onclick="delMsg(\'' + esc(x.id) + '\')" aria-label="' + esc(t('deleteBtn')) + '">' + esc(t('deleteBtn')) + '</button>' : '') + '</div>';
+}
+function postMsg() {
+  var u = me(), m = M(), el = document.getElementById('mt');
+  if (!u || !m) return;
+  var x = el && typeof el.value === 'string' ? el.value.trim() : '';
+  S.mdraft = x;
+  if (u.nomsg) return err(t('errMsgDisabled'));
+  if (!x) return err(t('errWriteMsg'));
+  if (x.length > 500) return err(t('errMsgTooLong'));
+  if (Date.now() - (S.lastMsg || 0) < 3000) return err(t('errMsgRate'));
+  m.msgs = Array.isArray(m.msgs) ? m.msgs : [];
+  m.msgs.push({ id: nid(), uid: u.uid, t: Date.now(), text: x });
+  if (m.msgs.length > 300) m.msgs = m.msgs.slice(-300);
+  S.lastMsg = Date.now(); S.mdraft = ''; S.err = ''; S.msgOpen = false; save(); render();
+}
+function delMsg(id) {
+  var m = M(); if (!S.admin || !m) return;
+  m.msgs = (Array.isArray(m.msgs) ? m.msgs : []).filter(function(x) { return x && x.id !== id; });
+  save(); render();
+}
+function toggleMsg(i) {
+  var m = M(); if (!S.admin || !m || !Array.isArray(m.members)) return;
+  var u = m.members[i]; if (!u || u.uid === S.uid) return;
+  u.nomsg = !u.nomsg; save(); render();
+}
+function tMsgs() {
+  var m = M(); if (!m) return '';
+  var membersArr = Array.isArray(m.members) ? m.members : [];
+  var msgsArr = Array.isArray(m.msgs) ? m.msgs : [];
+  var ms = msgsArr.slice().reverse();
+  var rows = membersArr.map(function(u, i) {
+    var c = msgsArr.filter(function(x) { return x && x.uid === u.uid; }).length;
+    return '<tr><td>' + dn(u) + '</td><td>' + c + '</td><td>' + (u.nomsg ? '<span class="no">' + esc(t('msgBlockedStatus')) + '</span>' : '<span class="ok">' + esc(t('canMsgStatus')) + '</span>') + '</td><td>' + (u.uid === S.uid ? '' : '<button class="' + (u.nomsg ? 'sm' : 'bad sm') + '" onclick="toggleMsg(' + i + ')">' + esc(u.nomsg ? t('allowMsgBtn') : t('blockMsgBtn')) + '</button>') + '</td></tr>';
+  }).join('');
+  return '<h2 style="margin-top:0">' + esc(t('whoCanMsg')) + '</h2><div class="tw"><table><tr><th>' + esc(t('thMember')) + '</th><th>' + esc(t('thSentCount')) + '</th><th>' + esc(t('thStatus')) + '</th><th></th></tr>' + rows + '</table></div>' +
+  '<h2>' + esc(t('allMsgsHeading', { count: ms.length })) + '</h2><div class="box">' + (ms.length ? ms.map(function(x) { return msgItem(x, true); }).join('') : '<p style="margin:0">' + esc(t('noMsgs')) + '</p>') + '</div>';
+}
+
+function loginViewAllowed() {
+  var m = M(); if (!m || !Array.isArray(m.members)) return false;
+  var me = m.members.filter(function(x) { return x && x.uid === S.uid; })[0];
+  return !!(S.admin || (me && me.admin));
+}
+
+function loginsModal() {
+  if (!S.loginsOpen || !loginViewAllowed()) return '';
+  var m = M(); if (!m) return '';
+  var mems = (Array.isArray(m.members) ? m.members : []).filter(Boolean);
+  var total = mems.reduce(function(s, x) { return s + (Number(x.logins) || 0); }, 0);
+  var rows = mems.slice().sort(function(a, b) { return (Number(b.logins) || 0) - (Number(a.logins) || 0); }).map(function(x) {
+    var last = x.lastLogin ? new Date(x.lastLogin).toLocaleString(LANG === 'bn' ? 'bn-BD' : 'en-US', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '\u2014';
+    return '<tr><td><b>' + dn(x) + '</b></td><td style="text-align:right"><b>' + n(Number(x.logins) || 0) + '</b></td><td style="text-align:right">' + esc(last) + '</td></tr>';
+  }).join('');
+  return '<div class="ov" onclick="if(event.target===this){S.loginsOpen=false;render()}"><div class="dlg" role="dialog" aria-modal="true" aria-label="' + esc(t('loginCountTitle')) + '"><div class="mhead"><h2 style="margin:0">' + esc(t('loginCountTitle')) + '</h2><button class="ghost sm" onclick="S.loginsOpen=false;render()" aria-label="' + esc(t('closeBtn')) + '">\u2715</button></div>' +
+  '<p style="margin:10px 0">' + esc(t('loginTotalLbl')) + ': <b style="color:var(--ink);font-size:20px">' + n(total) + '</b></p>' +
+  '<div class="tw" style="margin:0 0 14px"><table style="min-width:0"><tr><th>' + esc(t('thMemberUp')) + '</th><th style="text-align:right">' + esc(t('loginsCol')) + '</th><th style="text-align:right">' + esc(t('lastLoginCol')) + '</th></tr>' + rows + '</table></div>' +
+  '<p style="font-size:13px">' + esc(t('loginNote')) + '</p>' +
+  '<div style="text-align:right"><button class="ghost" onclick="S.loginsOpen=false;render()">' + esc(t('closeBtn')) + '</button></div></div></div>';
+}
+
+function head() {
+  var m = M();
+  if (!m) return '';
+  return '<div class="bar"><div class="brand"><span style="display:inline-flex;align-items:center;gap:8px">' + esc(m.name) + (loginViewAllowed() ? '<button type="button" class="ghost sm ic" onclick="S.loginsOpen=true;render()" aria-label="' + esc(t('loginCountTitle')) + '" title="' + esc(t('loginCountTitle')) + '" style="padding:3px 8px;line-height:1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>' : '') + '</span><small>' + esc(t('messId')) + ': ' + esc(m.id) + '</small></div><div class="row">' +
+  (S.screen !== 'dash' ? '<button class="ghost" onclick="go(\'dash\')">' + esc(t('dashboard')) + '</button>' : '') +
+  (S.screen === 'dash' ? '<button class="ghost ic" onclick="openMsgs()" aria-label="' + esc(t('messages')) + '" title="' + esc(t('messages')) + '">' + chatIc() + (unread() ? '<span class="bdg">' + (unread() > 9 ? '9+' : unread()) + '</span>' : '') + '</button><button class="ghost" onclick="go(\'admin\')">' + esc(t('adminMode')) + '</button>' : '') +
+  langBtnHtml() +
+  '<button class="ghost" onclick="logout()">' + esc(t('logout')) + '</button></div></div>';
+}
+
+function slotSelectorHtml() {
+  var sl = getSlots(), sc = sl.length;
+  var names = [['b', t('breakfast')], ['l', t('lunch')], ['d', t('dinner')]];
+  var fullH = sc === 1 ? 'H' : (sc === 3 ? 'HHH' : 'HH');
+  return '<div class="row" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line);justify-content:space-between"><span style="font-size:14px;color:var(--mute);font-weight:500">' + t('activeMealsSummary', { sc: sc, s: (sc > 1 ? 's' : ''), fullH: fullH }) + '</span><div class="row" style="gap:6px">' +
+  names.map(function(x) {
+    var on = sl.indexOf(x[0]) >= 0;
+    return '<button type="button" class="slot-btn' + (on ? ' on' : '') + '" onclick="toggleSlot(\'' + x[0] + '\')">' + (on ? '\u2713 ' : '') + esc(x[1]) + '</button>';
+  }).join('') + '</div></div>';
+}
+
+function buildHomeOptions(st, cnt, sc) {
+  var num = n(cnt);
+  var opts = '<option value=""' + (st === '' ? ' selected' : '') + '>' + esc(t('presentNormal')) + '</option>';
+  if (sc === 1) {
+    opts += '<option value="full"' + (st === 'full' ? ' selected' : '') + '>' + esc(t('fullDayOpt', { h: 'H' })) + '</option>';
+  } else if (sc === 2) {
+    opts += '<option value="full"' + (st === 'full' ? ' selected' : '') + '>' + esc(t('fullDayOpt', { h: 'HH' })) + '</option>';
+    opts += '<option value="after"' + (st === 'after' ? ' selected' : '') + '>' + esc(t('afterMealOpt', { num: num })) + '</option>';
+    opts += '<option value="before"' + (st === 'before' ? ' selected' : '') + '>' + esc(t('beforeMealOpt', { num: num })) + '</option>';
+  } else {
+    var midLbl = cnt === 2 ? '1 H 1' : (cnt === 1 ? '0.5 H 0.5' : num + ' H');
+    opts += '<option value="full"' + (st === 'full' ? ' selected' : '') + '>' + esc(t('fullDayOpt', { h: 'HHH' })) + '</option>';
+    opts += '<option value="after2"' + (st === 'after2' ? ' selected' : '') + '>' + esc(t('after1MealOpt', { num: num })) + '</option>';
+    opts += '<option value="after"' + (st === 'after' ? ' selected' : '') + '>' + esc(t('after2MealOpt', { num: num })) + '</option>';
+    opts += '<option value="mid"' + (st === 'mid' ? ' selected' : '') + '>' + esc(t('midAbsentOpt', { lbl: midLbl })) + '</option>';
+    opts += '<option value="before"' + (st === 'before' ? ' selected' : '') + '>' + esc(t('before2MealOpt', { num: num })) + '</option>';
+    opts += '<option value="before2"' + (st === 'before2' ? ' selected' : '') + '>' + esc(t('before3MealOpt', { num: num })) + '</option>';
+  }
+  return opts;
+}
+
+function tMembers() {
+  var m = M(); if (!m) return '';
+  m.members = Array.isArray(m.members) ? m.members : [];
+  m.meals = m.meals && typeof m.meals === 'object' ? m.meals : {};
+  m.home = m.home && typeof m.home === 'object' ? m.home : {};
+  var dm = m.meals[S.mdate] || {}, dh = m.home[S.mdate] || {}, mn = menuOn(S.mdate), isT = S.mdate === td(), sl = getSlots(), sc = sl.length, reqs = Array.isArray(m.requests) ? m.requests : [];
+  var menuCards = '';
+  if (sl.indexOf('b') >= 0) menuCards += '<div><small style="margin-bottom:6px">' + esc(t('breakfast')) + '</small><input value="' + esc(mn.b) + '" placeholder="' + esc(t('setMenuPh', { slot: t('breakfast') })) + '" onchange="dmUpd(\'' + esc(S.mdate) + '\',\'b\',this.value)" aria-label="' + esc(t('breakfast')) + ' - ' + esc(S.mdate) + '"></div>';
+  if (sl.indexOf('l') >= 0) menuCards += '<div><small style="margin-bottom:6px">' + esc(t('lunch')) + '</small><input value="' + esc(mn.l) + '" placeholder="' + esc(t('setMenuPh', { slot: t('lunch') })) + '" onchange="dmUpd(\'' + esc(S.mdate) + '\',\'l\',this.value)" aria-label="' + esc(t('lunch')) + ' - ' + esc(S.mdate) + '"></div>';
+  if (sl.indexOf('d') >= 0) menuCards += '<div><small style="margin-bottom:6px">' + esc(t('dinner')) + '</small><input value="' + esc(mn.d) + '" placeholder="' + esc(t('setMenuPh', { slot: t('dinner') })) + '" onchange="dmUpd(\'' + esc(S.mdate) + '\',\'d\',this.value)" aria-label="' + esc(t('dinner')) + ' - ' + esc(S.mdate) + '"></div>';
+
+  var reqHtml = reqs.length
+    ? '<div class="box"><div class="mhead"><h2 style="margin:0">' + esc(t('pendingReqsTitle')) + ' <span class="tag">' + reqs.length + '</span></h2></div>' +
+      reqs.map(function(r) {
+        var vBadge = (r.verified === false) ? '<span class="chip warnc">' + esc(t('emailUnverifiedBadge')) + '</span>' : '<span class="chip okc">' + esc(t('emailVerifiedBadge')) + '</span>';
+        return '<div class="req-card"><div><b>' + esc(r.name) + '</b> \u00b7 ' + esc(t('email')) + ': <b>' + esc(r.email || (r.uid + '@mess.local')) + '</b> ' + vBadge + ' \u00b7 ' + esc(t('uniqueId')) + ': <b>' + esc(r.uid) + '</b><div style="font-size:13px;color:var(--mute)">' + esc(t('requestedOn')) + ' ' + fd(r.d) + '</div></div><div class="row" style="gap:8px"><button class="sm" onclick="approveReq(\'' + esc(r.id) + '\')">' + esc(t('acceptBtn')) + '</button><button class="bad sm" onclick="rejectReq(\'' + esc(r.id) + '\')">' + esc(t('rejectBtn')) + '</button></div></div>';
+      }).join('') + '</div>'
+    : '';
+
+  var h = reqHtml + '<div class="box"><div class="mhead"><h2 style="margin:0">' + longDate(S.mdate) + (isT ? ' <span class="tag">' + esc(t('todayTag')) + '</span>' : '') + '</h2><div class="row"><label for="md" style="margin:0">' + esc(t('menuDate')) + '</label><input id="md" type="date" value="' + esc(S.mdate) + '" onchange="S.mdate=this.value||td();S.hdate=S.mdate;render()" style="width:auto"><button class="ghost sm" onclick="S.mdate=td();S.hdate=td();render()">' + esc(t('todayBtn')) + '</button></div></div>' +
+  slotSelectorHtml() +
+  '<div class="menus">' + menuCards + '</div></div>' +
+  '<div class="mhead" style="margin:22px 0 10px"><h2 style="margin:0">' + esc(t('membersMealLog')) + '</h2></div>' +
+  '<div class="cards">' + m.members.map(function(u, i) {
+    var blk = !!u.blocked, act = !!u.h && !blk, cnt = Number(dm[u.uid] || 0), st = dh[u.uid] || '', lk = act ? '' : 'disabled title="' + (blk ? esc(t('errIdBlocked')) : esc(t('errLockedPerm', { name: u.name }))) + '" ';
+    var dispHtml = fmtStatusHtml(st, cnt, sc);
+    var statusLabel = blk ? '<span class="no">' + esc(t('idBlockedAdmin')) + '</span>' : (u.h ? '<span class="ok">' + esc(t('activeStatus')) + '</span>' : '<span class="no">' + esc(t('awaitingAct')) + '</span>');
+    var lockNote = blk ? '<p style="margin:8px 0 0;font-size:13px;color:var(--bad)">' + esc(t('blockedCardNote')) + '</p>' : (!u.h ? '<p style="margin:8px 0 0;font-size:13px;color:var(--bad)">' + esc(t('actLockNote', { name: u.name })) + '</p>' : '');
+    var depArr = Array.isArray(u.dep) ? u.dep : [];
+    return '<div class="mc' + (blk ? ' blk-card' : '') + '"><div class="top"><button class="ph" ' + lk + 'onclick="document.getElementById(\'ph' + i + '\').click()" title="' + (act ? esc(t('changePhotoTitle')) : esc(t('photoLockedTitle'))) + '" aria-label="' + esc(t('changePhotoTitle')) + ' - ' + esc(u.name) + '">' + (u.pic ? '<img src="' + esc(u.pic) + '" alt="" onerror="this.style.display=\'none\'">' : init(u.name)) + '</button><input type="file" id="ph' + i + '" accept="image/*" hidden onchange="photo(' + i + ',this)"><div><b>' + dn(u) + '</b><div style="color:var(--mute);font-size:14px">' + esc(t('roomPrefix')) + ' ' + esc(u.room) + ' \u00b7 ' + esc(u.email || (u.uid + '@mess.local')) + '</div>' + statusLabel + '</div></div>' +
+    '<div class="tk"><div><small>' + (isT ? esc(t('todaysMeals')) : esc(t('mealsOnDate', { date: S.mdate }))) + '</small><b>' + dispHtml + '</b></div><div class="row" style="flex-wrap:nowrap"><button class="sm ghost" ' + lk + 'onclick="adj(' + i + ',-0.5)" aria-label="' + esc(t('decMeal')) + '">\u22120.5</button><button class="sm" ' + lk + 'onclick="adj(' + i + ',0.5)" aria-label="' + esc(t('incMeal')) + '">+0.5</button></div></div>' +
+    '<div class="row" style="margin-top:10px;justify-content:space-between"><span style="font-size:14px;color:var(--mute);font-weight:500">' + esc(t('homeAbsentLbl')) + '</span><select ' + lk + 'onchange="setHome(' + i + ',this.value)" style="width:auto;padding:4px 8px;font-size:14px">' + buildHomeOptions(st, cnt, sc) + '</select></div>' +
+    lockNote + '<div class="row" style="justify-content:space-between;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)"><span>' + esc(t('depositLbl')) + ' <b class="ok">' + mon(depArr.reduce(function(s, x) { return s + (Number(x && x.a) || 0); }, 0)) + '</b></span><button class="ghost sm" ' + lk + 'onclick="openDep(\'' + esc(u.uid) + '\')">' + esc(t('depositsBtn')) + '</button></div></div>';
+  }).join('') + '</div>';
+
+  var lm = S.lmonth || td().slice(0, 7), medal = ['\ud83e\udd47', '\ud83e\udd48', '\ud83e\udd49'];
+  var tot = m.members.map(function(u) {
+    var tSum = 0;
+    for (var d in m.meals) {
+      if (Object.prototype.hasOwnProperty.call(m.meals, d) && d.slice(0, 7) === lm && m.meals[d]) {
+        tSum += Number(m.meals[d][u.uid] || 0);
+      }
+    }
+    return { u: u, t: tSum };
+  }).sort(function(a, b) { return b.t - a.t; });
+  var mx = Math.max(tot.length ? tot[0].t : 0, 1);
+  h += '<div class="box"><div class="mhead"><div><h2 style="margin:0">' + esc(t('lbTitle')) + '</h2><p style="margin:0">' + esc(t('lbSub')) + '</p></div><div class="row"><label for="lm" style="margin:0">' + esc(t('monthLabel')) + '</label><input id="lm" type="month" value="' + esc(lm) + '" onchange="S.lmonth=this.value||td().slice(0,7);render()" style="width:auto"></div></div>' +
+  (tot.length && tot[0].t > 0
+    ? '<div class="champ"><div class="row" style="flex-wrap:nowrap">' + avt(tot[0].u, 'av') + '<div><span class="tag">' + esc(t('topEaterTag')) + '</span><h2 style="margin:4px 0 0">' + dn(tot[0].u) + '</h2><span style="color:var(--mute)">' + esc(t('roomPrefix')) + ' ' + esc(tot[0].u.room) + '</span></div></div><div style="text-align:right"><b style="font-size:38px;line-height:1">' + n(tot[0].t) + '</b><div style="color:var(--mute)">' + esc(t('mealsThisMonth')) + '</div></div></div>'
+    : '<p style="margin-top:14px">' + esc(t('noMealsMonth')) + '</p>') +
+  tot.map(function(r, i) {
+    return '<div class="lb"><span style="width:34px;text-align:center">' + (i < 3 && r.t > 0 ? medal[i] : '#' + (i + 1)) + '</span><div style="width:30%;min-width:110px"><b>' + dn(r.u) + '</b></div><div class="meter" style="flex:1;margin:0"><i style="width:' + Math.round(r.t / mx * 100) + '%"></i></div><b style="min-width:80px;text-align:right">' + n(r.t) + ' ' + esc(t('mealsUnit')) + '</b></div>';
+  }).join('') + '</div>';
+
+  h += '<h2>' + esc(t('manageMembersTitle')) + '</h2><div class="tw"><table><tr><th>' + esc(t('thMember')) + '</th><th>' + esc(t('thRoom')) + '</th><th>' + esc(t('thUid')) + '</th><th>' + esc(t('thStatus')) + '</th><th>' + esc(t('thAbsentH')) + '</th><th>' + esc(t('thDeposit')) + '</th><th>' + esc(t('thActions')) + '</th></tr>' +
+  m.members.map(function(u, i) {
+    var blk = !!u.blocked, act = !!u.h && !blk;
+    var depArr = Array.isArray(u.dep) ? u.dep : [];
+    var dep = depArr.reduce(function(s, x) { return s + (Number(x && x.a) || 0); }, 0);
+    var abs = getAbs(u);
+    var stBadge = blk ? '<span class="no">' + esc(t('idBlockedAdmin')) + '</span>' : (u.h ? '<span class="ok">' + esc(t('activeStatus')) + '</span>' : '<span class="no">' + esc(t('awaitingAct')) + '</span>');
+    var btns = '';
+    if (u.uid !== S.uid) {
+      btns += (u.h && !blk ? '<button class="ghost sm" onclick="resetPw(' + i + ')">' + esc(t('resetPwBtn')) + '</button> ' : '') +
+            '<button class="' + (blk ? 'sm' : 'bad sm') + '" onclick="toggleBlock(' + i + ')">' + esc(blk ? t('unblockId') : t('blockId')) + '</button> ' +
+            '<button class="bad sm" onclick="delMem(' + i + ')">' + esc(t('removeBtn')) + '</button>';
+    }
+    return '<tr><td><input value="' + esc(u.name) + '" ' + (act ? '' : 'disabled title="' + esc(t('photoLockedTitle')) + '" ') + 'onchange="renMem(' + i + ',this.value)" aria-label="' + esc(t('thMember')) + '" style="min-width:130px">' + (u.admin ? ' <b>' + esc(t('adminBadge')) + '</b>' : '') + '</td><td>' + esc(u.room) + '</td><td><b>' + esc(u.uid) + '</b></td><td>' + stBadge + '</td>' +
+    '<td><b>' + n(abs) + '</b> <small style="color:var(--mute)">H</small></td><td>' + mon(dep) + '</td><td>' + btns + '</td></tr>';
+  }).join('') + '</table></div>';
+  return h;
+}
+
+function buildHistoryMatrixHtml() {
+  var m = M(); if (!m) return '';
+  m.members = Array.isArray(m.members) ? m.members : [];
+  m.meals = m.meals && typeof m.meals === 'object' ? m.meals : {};
+  m.home = m.home && typeof m.home === 'object' ? m.home : {};
+  var endD = S.hdate || td(), dates = [], sc = getSlots().length;
+  for (var i = 6; i >= 0; i--) dates.push(addDays(endD, -i));
+  var startD = dates[0];
+  var dayTotals = dates.map(function() { return 0; });
+  var grandTotal = 0;
+  var ymKey = String(endD).slice(0, 7);
+  var monthDates = Object.keys(m.meals).filter(function(k) { return String(k).slice(0, 7) === ymKey; });
+  var rowsHtml = m.members.map(function(u) {
+    var rowTot = monthDates.reduce(function(sum, k) { return sum + (Number((m.meals[k] && m.meals[k][u.uid]) || 0) || 0); }, 0);
+    var cells = dates.map(function(d, idx) {
+      var val = Number((m.meals[d] && m.meals[d][u.uid]) || 0);
+      var st = (m.home[d] && m.home[d][u.uid]) || '';
+      dayTotals[idx] += val;
+      var hi = d === endD ? ' class="mtx-hi"' : '';
+      var disp = '-';
+      if (st) disp = fmtStatusHtml(st, val, sc);
+      else if (val > 0) disp = n1(val);
+      return '<td' + hi + '>' + disp + '</td>';
+    }).join('');
+    grandTotal += rowTot;
+    return '<tr><td>' + dn(u) + '</td>' + cells + '<td class="mtx-tot">' + n1(rowTot) + '</td></tr>';
+  }).join('');
+  var footCells = dayTotals.map(function(totVal, idx) {
+    var d = dates[idx], hi = d === endD ? ' class="mtx-hi"' : ' class="mtx-dayval"';
+    return '<td' + hi + '>' + (totVal > 0 ? n1(totVal) : '-') + '</td>';
+  }).join('');
+  var legend = sc === 1
+    ? '<b>H</b> = Full day absent (1 H)'
+    : (sc === 3
+        ? '<b>HHH</b> = Full day (3 H), <b>x H H</b> / <b>H H x</b> = 2 H, <b>x H</b> / <b>H x</b> / <b>1 H 1</b> = 1 H'
+        : '<b>HH</b> = Full day (2 H), <b>x H</b> = After meal (1 H), <b>H x</b> = Before meal (1 H)');
+  return '<div class="box"><div class="mhead"><div><h2 style="margin:0">' + esc(t('histTitle')) + '</h2><p style="margin:4px 0 0">' + t('histSub', { start: esc(startD), end: esc(endD), legend: legend }) + '</p></div>' +
+  '<div class="row"><button type="button" class="ghost sm" onclick="S.hdate=addDays(S.hdate||td(),-7);render()">\u25c0 ' + esc(t('prev7d')) + '</button>' +
+  '<input type="date" value="' + esc(endD) + '" onchange="S.hdate=this.value||td();render()" style="width:auto">' +
+  '<button type="button" class="ghost sm" onclick="S.hdate=addDays(S.hdate||td(),7);render()">' + esc(t('next7d')) + ' \u25b6</button>' +
+  '<button type="button" class="ghost sm" onclick="S.hdate=td();render()">' + esc(t('todayBtn')) + '</button></div></div></div>' +
+  '<div class="tw"><table class="mtx-table"><thead><tr><th>' + esc(t('thMemberUp')) + '</th>' +
+  dates.map(function(d) { var hi = d === endD ? ' class="mtx-hi"' : ''; return '<th' + hi + '>' + esc(d.slice(5)) + '</th>'; }).join('') +
+  '<th class="mtx-tot">' + esc(t('thTotalUp')) + '<br><small style="font-weight:400">' + esc(ymKey) + '</small></th></tr></thead><tbody>' + rowsHtml +
+  '<tr class="mtx-daytot"><td>' + esc(t('dayTotalRow')) + '</td>' + footCells + '<td class="mtx-tot">' + n1(grandTotal) + '</td></tr></tbody></table></div>';
+}
+
+function tHistory() { return buildHistoryMatrixHtml(); }
+function userHistoryMatrix() { return buildHistoryMatrixHtml(); }
+
+function srow(l, vVal, c, tRow) { return '<div class="srow' + (tRow ? ' tot' : '') + '"><span>' + l + '</span><span class="' + c + '">' + vVal + '</span></div>'; }
+
+function tBajar() {
+  var m = M(); if (!m) return '';
+  m.members = Array.isArray(m.members) && m.members.length ? m.members : [{ uid: S.uid || 'admin', name: 'Member' }];
+  m.bajar = Array.isArray(m.bajar) ? m.bajar : [];
+  m.extra = Array.isArray(m.extra) ? m.extra : [];
+  var c = calc(), dt = S.draft.reduce(function(s, l) { return s + (parseFloat(l && l.a) || 0); }, 0), by = S.buyer || m.members[0].uid;
+  var h = '<div class="box"><h2 style="margin-top:0">' + esc(t('todaysBajar')) + '</h2><label for="by">' + esc(t('boughtByLbl')) + '</label><select id="by" onchange="S.buyer=this.value">' + m.members.map(function(u) { return '<option value="' + esc(u.uid) + '"' + (u.uid === by ? ' selected' : '') + '>' + dn(u) + '</option>'; }).join('') + '</select>' +
+  '<label>' + esc(t('commonItemsLbl')) + '</label><div class="chips">' + COMMON.map(function(k, i) { return '<button type="button" class="' + (S.draft.some(function(l) { return l && l.n === k; }) ? 'on' : '') + '" onclick="tog(' + i + ')">' + esc(itemLabel(k)) + '</button>'; }).join('') + '</div>' +
+  '<div class="row"><input id="cn" placeholder="' + esc(t('customItemPh')) + '"><button class="ghost" onclick="addCustom()">' + esc(t('addBtn')) + '</button></div>' +
+  S.draft.map(function(l, i) { return '<div class="row" style="margin-top:8px"><b style="flex:1">' + esc(itemLabel(l.n)) + '</b><input type="number" min="0" step="0.5" value="' + esc(l.a) + '" placeholder="\u09f3" oninput="dAmt(' + i + ',this.value)" style="max-width:130px"><button class="bad sm" onclick="dDel(' + i + ')" aria-label="' + esc(t('removeBtn')) + '">\u2715</button></div>'; }).join('') +
+  '<div class="row" style="margin-top:14px;justify-content:space-between"><div>' + esc(t('totalCol')) + ': <b id="dtot">' + mon(dt) + '</b></div><button onclick="recBajar()">' + esc(t('saveBajarBtn')) + '</button></div></div>' +
+  '<div class="tw"><table><tr><th>' + esc(t('dateCol')) + '</th><th>' + esc(t('boughtByCol')) + '</th><th>' + esc(t('itemsCol')) + '</th><th>' + esc(t('amountTkLbl')) + '</th><th></th></tr>' + (m.bajar.length ? m.bajar.map(function(b) {
+    var u = m.members.filter(function(x) { return x && x.uid === b.by; })[0];
+    var bLines = Array.isArray(b.lines) ? b.lines : [];
+    return '<tr><td>' + esc(b.d) + '</td><td>' + (u ? dn(u) : '\u2014') + '</td><td>' + bLines.map(function(l) { return esc(itemLabel(l.n)) + ' ' + mon(l.a); }).join(', ') + '</td><td><b>' + mon(bLines.reduce(function(s, l) { return s + (Number(l && l.a) || 0); }, 0)) + '</b></td><td><button class="bad sm" onclick="delBajar(\'' + esc(b.id) + '\')">' + esc(t('deleteBtn')) + '</button></td></tr>';
+  }).join('') : '<tr><td colspan="5">' + esc(t('noBajarEntries')) + '</td></tr>') + '</table></div>' +
+  '<h2>' + esc(t('extraBillsTitle')) + '</h2><div class="box">' +
+  m.extra.map(function(e, i) { return '<div class="row" style="margin-bottom:8px"><input value="' + esc(e.n) + '" onchange="exN(' + i + ',this.value)"><input type="number" min="0" value="' + esc(e.a) + '" onchange="exA(' + i + ',this.value)" style="max-width:140px"><button class="bad sm" onclick="delEx(' + i + ')" aria-label="' + esc(t('deleteBtn')) + '">\u2715</button></div>'; }).join('') +
+  '<div class="row"><input id="en" placeholder="' + esc(t('billNamePh')) + '"><input id="ea" type="number" min="0" placeholder="\u09f3"><button onclick="addEx()">' + esc(t('addBillBtn')) + '</button></div></div>' +
+  '<div class="box"><div class="inner">' + srow(esc(t('totMarketBajar')), mon2(c.tb), 'pri') + srow(esc(t('totExtraBills')), mon2(c.te), 'amb') + srow(esc(t('grandMessTot')), mon2(c.tb + c.te), 'ok', 1) + srow(esc(t('perHeadExtra')), mon2(c.per), 'amb') + '</div></div>' +
+  '<div class="box"><div class="mhead" style="padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:12px"><h2 style="margin:0;display:flex;align-items:center;gap:10px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:var(--ok)"><path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1"/></svg>' + esc(t('depositBalanceTitle')) + '</h2><span class="pill">' + esc(t('adminOnlyPill')) + '</span></div><div class="inner">' +
+  (function() {
+    var grandTotal = c.tb + c.te, totalDep = c.dep, hasExtra = totalDep >= grandTotal, diffAmt = mon2(Math.abs(totalDep - grandTotal));
+    return srow(esc(t('grandMessTot')), mon2(grandTotal), 'ok') +
+           srow(esc(t('totMemberDep')), mon2(totalDep), 'pri') +
+           srow(esc(t(hasExtra ? 'extraDeposited' : 'stillToCollect')), (hasExtra ? diffAmt : '-' + diffAmt), hasExtra ? 'ok' : 'no', 1);
+  })() +
+  '</div><p style="margin:10px 0 0;font-size:13px">' + esc(t('depDiffNote')) + '</p></div>';
+  return h;
+}
+
+var DL = null;
+try {
+  if (window.claude && typeof window.claude.use === 'function') {
+    window.claude.use('downloads').then(function(d) { DL = d; }).catch(function() {});
+  }
+} catch (e) {}
+
+async function savePdfDoc(doc, filename) {
+  if (DL && typeof DL.save === 'function') {
+    try { await DL.save({ filename: filename, data: doc.output('arraybuffer') }); return; }
+    catch (e) { if (e && e.code === 'declined') return; }
+  }
+  try {
+    var blob = doc.output('blob');
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.style.display = 'none';
+    if (document.body) document.body.appendChild(a);
+    a.click();
+    setTimeout(function() {
+      if (a.parentNode) a.parentNode.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 1500);
+    return;
+  } catch (e) {}
+  try {
+    doc.save(filename);
+    return;
+  } catch (e) {}
+  try {
+    var blobUrl = doc.output('bloburl');
+    var w = window.open(blobUrl, '_blank');
+    if (!w) err(t('errPdfOpen'));
+  } catch (e2) {
+    err(t('errPdfSave', { err: ((e2 && e2.message) || 'error') }));
+  }
+}
+
+async function pdfAudit() {
+  if (!window.jspdf || !window.jspdf.jsPDF) return err(t('errNoPdfLib'));
+  var m = M(); if (!m) return;
+  var a = m.audit || { cycle: 30, buwa: 5, pct: 70 }, c = calc(), sc = getSlots().length;
+  var f = function(x) { return Number(x || 0).toFixed(2); }, g = function(x) { return String(Math.round((Number(x) || 0) * 10) / 10); };
+  var doc = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
+  doc.setFontSize(16); doc.text('Final Mess Audit & Settlement Balance Ledger', 40, 40);
+  doc.setFontSize(10);
+  doc.text(String(m.name || '') + '  |  Mess ID: ' + String(m.id || '') + '  |  Generated: ' + td(), 40, 58);
+  doc.text('Total days: ' + a.cycle + '  |  Meals per day: ' + sc + '  |  Total meals: ' + (a.cycle * sc) + '  |  Maid miss: ' + a.buwa + '  |  Required: ' + a.pct + '%', 40, 74);
+  doc.text('Total bajar: Tk ' + f(c.tb) + '  |  Total billable meals: ' + g(c.tbill) + '  |  Meal rate: Tk ' + f(c.rate), 40, 90);
+  var body = c.rows.map(function(r) {
+    var d = r.act - r.min;
+    return [r.u.name + (r.u.admin ? ' (Admin)' : ''), g(r.abs), g(r.days), g(r.req), g(a.buwa), g(r.min), g(r.act), (d >= 0 ? 'Passed (+' + g(d) + ')' : 'Deficit (-' + g(-d) + ')'), g(r.bill), f(r.cost), f(c.per), f(r.dep), (r.bal >= 0 ? 'Refund ' : 'Due ') + f(Math.abs(r.bal))];
+  });
+  var sum = function(k) { return c.rows.reduce(function(tSum, r) { return tSum + (Number(r && r[k]) || 0); }, 0); };
+  doc.autoTable({
+    startY: 104,
+    theme: 'grid',
+    head: [['Member', 'Absent (H)', 'Active meals', a.pct + '% req.', 'Maid miss', 'Min. target', 'Eaten', 'Status', 'Billable', 'Meal cost (Tk)', 'Extra (Tk)', 'Deposit (Tk)', 'Final balance']],
+    body: body,
+    foot: [['Total', '', '', '', '', '', g(sum('act')), '', g(c.tbill), f(sum('cost')), f(c.te), f(c.dep), f(sum('bal'))]],
+    styles: { fontSize: 8, halign: 'center', cellPadding: 4 },
+    headStyles: { fillColor: [15, 92, 99], textColor: 255 },
+    footStyles: { fillColor: [226, 238, 236], textColor: 20, fontStyle: 'bold' },
+    columnStyles: { 0: { halign: 'left', fontStyle: 'bold' } },
+    didParseCell: function(h) {
+      if (h.section === 'body' && (h.column.index === 7 || h.column.index === 12)) {
+        h.cell.styles.textColor = /^(Deficit|Due)/.test(String(h.cell.raw)) ? [179, 50, 42] : [29, 122, 70];
+        h.cell.styles.fontStyle = 'bold';
+      }
+    }
+  });
+  await savePdfDoc(doc, 'mess-audit-' + String(m.id || 'mess').replace(/[^A-Za-z0-9_-]/g, '') + '-' + td() + '.pdf');
+}
+
+function setAbs(i, x) {
+  var m = M(); if (!m || !Array.isArray(m.members)) return;
+  var u = m.members[i];
+  if (!u) return;
+  if (u.blocked) return err(t('errIdBlocked'));
+  if (!u.h) return err(t('errLockedPerm', { name: u.name }));
+  u.absent = Math.max(0, parseInt(x) || 0); save(); render();
+}
+
+function tAudit() {
+  var m = M(); if (!m) return '';
+  var a = m.audit || { cycle: 30, buwa: 5, pct: 70 }, c = calc();
+  var pdfIcon = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15h6M12 12v6"/></svg>';
+  var syncIcon = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>';
+  var ledgerIcon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg>';
+  var cols = '<colgroup><col class="c-mem"><col class="c-home"><col class="c-actd"><col class="c-req"><col class="c-buwa"><col class="c-tgt"><col class="c-eat"><col class="c-st"><col class="c-bil"><col class="c-cost"><col class="c-ext"><col class="c-dep"><col class="c-bal"></colgroup>';
+  return '<div class="box"><div class="row"><div style="flex:1;min-width:150px"><label for="ac">' + esc(t('audCycleLbl')) + '</label><input id="ac" type="number" min="1" max="366" value="' + esc(a.cycle) + '" onchange="setAud()"></div>' +
+  '<div style="flex:1;min-width:150px"><label for="ab">' + esc(t('audBuwaLbl')) + '</label><input id="ab" type="number" min="0" value="' + esc(a.buwa) + '" onchange="setAud()"></div>' +
+  '<div style="flex:1;min-width:150px"><label for="ap2">' + esc(t('audPctLbl')) + '</label><input id="ap2" type="number" min="0" max="100" value="' + esc(a.pct) + '" onchange="setAud()"></div></div>' +
+  '<p style="margin:12px 0 0">' + t('audFormula', { cycle: a.cycle, sc: getSlots().length, tm: (a.cycle * getSlots().length), pct: n(a.pct), buwa: n(a.buwa) }) + '</p></div>' +
+  '<div class="tickets"><div class="t"><span>' + esc(t('totBajarCard')) + '</span><b>' + mon(c.tb) + '</b></div><div class="t"><span>' + esc(t('totBillableCard')) + '</span><b>' + n(c.tbill) + '</b></div><div class="t"><span>' + esc(t('mealRateCard')) + '</span><b>' + mon(c.rate) + '</b></div></div>' +
+  '<div class="box ledger-box"><div class="mhead ledger-head"><h2 class="ledger-title"><span class="ledger-icon">' + ledgerIcon + '</span><span>' + esc(t('ledgerHeading')) + '</span></h2><div class="row" style="gap:8px"><button type="button" class="btn-pdf" onclick="pdfAudit()">' + pdfIcon + '<span>' + esc(t('dlPdfBtn')) + '</span></button><button type="button" class="btn-recalc" onclick="render()">' + syncIcon + '<span>' + esc(t('recalcLedgerBtn')) + '</span></button></div></div>' +
+  '<div class="ledger-fit"><table class="aud">' + cols + '<thead><tr><th class="mem">' + esc(t('thMemberUp')) + '</th><th>' + esc(t('thHomeAbs')) + '</th><th>' + esc(t('thActiveDays')) + '</th><th>' + esc(t('thReqPct', { pct: n(a.pct) })) + '</th><th>' + esc(t('thBuwaMiss')) + '</th><th class="tgt">' + esc(t('thMinTarget')) + '</th><th>' + esc(t('thActualEaten')) + '</th><th>' + esc(t('thFinalStatus')) + '</th><th>' + esc(t('thBillableMeals')) + '</th><th>' + esc(t('thMealCost')) + '</th><th>' + esc(t('thExtraShare')) + '</th><th>' + esc(t('thDepositTk')) + '</th><th>' + esc(t('thFinalBalance')) + '</th></tr></thead><tbody>' +
+  c.rows.map(function(r, i) {
+    var act = !!r.u.h && !r.u.blocked, d = r.act - r.min, hc = r.abs - (Number(r.u.absent) || 0) * getSlots().length, roomSub = (r.u.room && r.u.room !== '-') ? esc(r.u.room) : p2(i + 1);
+    return '<tr><td class="mem">' + dn(r.u) + '<small>' + roomSub + '</small></td>' +
+    '<td><div class="home-cell"><span class="home-pill" title="Total absent meals = H marks + extra absent days \u00d7 meals per day">' + n(r.abs) + '</span><div class="absx"><span>H ' + n(hc) + ' +</span><input class="abs" type="number" min="0" ' + (act ? '' : 'disabled title="' + esc(t('photoLockedTitle')) + '" ') + 'value="' + (Number(r.u.absent) || 0) + '" onchange="setAbs(' + i + ',this.value)" aria-label="Extra absent days of ' + esc(r.u.name) + '" title="Extra full absent days"><span>d</span></div></div></td>' +
+    '<td>' + n(r.days) + '</td><td>' + n(r.req) + '</td><td>' + n(a.buwa) + '</td><td class="tgt">' + n(r.min) + '</td><td class="eat">' + n(r.act) + '</td>' +
+    '<td>' + (d >= 0 ? '<span class="st-chip okc">' + esc(t('passedChip', { d: n(d) })) + '</span>' : '<span class="st-chip noc">' + esc(t('deficitChip', { d: n(-d) })) + '</span>') + '</td>' +
+    '<td class="bil">' + n(r.bill) + '</td><td>' + mon2(r.cost) + '</td><td>' + mon2(c.per) + '</td>' +
+    '<td><button type="button" class="depbox" ' + (act ? '' : 'disabled title="' + esc(t('photoLockedTitle')) + '" ') + 'onclick="openDep(\'' + esc(r.u.uid) + '\')" title="' + esc(t('depositsBtn')) + '">' + n(r.dep) + '</button></td>' +
+    '<td><span class="bal-chip ' + (r.bal >= 0 ? 'okc' : 'noc') + '">' + (r.bal >= 0 ? esc(t('refundPrefix')) : esc(t('duePrefix'))) + mon2(Math.abs(r.bal)) + '</span></td></tr>';
+  }).join('') +
+  '</tbody><tfoot><tr><td class="mem">' + esc(t('tfootTotal')) + '</td><td colspan="5"></td><td>' + n(c.rows.reduce(function(tSum, r) { return tSum + r.act; }, 0)) + '</td><td></td><td>' + n(c.tbill) + '</td><td>' + mon2(c.rows.reduce(function(tSum, r) { return tSum + r.cost; }, 0)) + '</td><td>' + mon2(c.te) + '</td><td>' + n(c.dep) + '</td><td>' + mon2(c.rows.reduce(function(tSum, r) { return tSum + r.bal; }, 0)) + '</td></tr></tfoot></table></div></div>';
+}
+
+function dmUpd(d, k, x) {
+  var m = M(); if (!m) return;
+  m.dmenu = m.dmenu && typeof m.dmenu === 'object' ? m.dmenu : {};
+  var r = m.dmenu[d] = m.dmenu[d] || { b: '', l: '', d: '' };
+  r[k] = x; save();
+}
+function monthDates(ym) {
+  var parts = String(ym || td().slice(0, 7)).split('-');
+  var y = Number(parts[0]) || 2026, mo = Number(parts[1]) || 4;
+  var nDays = new Date(y, mo, 0).getDate(), o = [];
+  for (var i = 1; i <= nDays; i++) o.push(p2(y) + '-' + p2(mo) + '-' + p2(i));
+  return o;
+}
+function wk(d) {
+  var a = String(d || '').split('-'), loc = LANG === 'bn' ? 'bn-BD' : 'en-US';
+  return new Date(Number(a[0]) || 2026, (Number(a[1]) || 1) - 1, Number(a[2]) || 1).toLocaleDateString(loc, { weekday: 'long' });
+}
+function longDate(d) {
+  var a = String(d || '').split('-'), loc = LANG === 'bn' ? 'bn-BD' : 'en-US';
+  return new Date(Number(a[0]) || 2026, (Number(a[1]) || 1) - 1, Number(a[2]) || 1).toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+function menuBar() {
+  var ym = S.mm || td().slice(0, 7);
+  return '<div class="box" style="padding:12px 16px"><div class="mhead"><div class="row"><label for="mm" style="margin:0">' + esc(t('monthLabel')) + '</label><input id="mm" type="month" value="' + esc(ym) + '" onchange="S.mm=this.value||td().slice(0,7);render()" style="width:auto"><button class="ghost sm" onclick="S.mm=td().slice(0,7);render()">' + esc(t('thisMonth')) + '</button></div><button type="button" class="dl" onclick="pdfMenu()">\u2b07 ' + esc(t('downloadPdf')) + '</button></div></div>';
+}
+function menuTable(edit) {
+  var m = M(); if (!m) return '';
+  var sl = getSlots(), ym = S.mm || td().slice(0, 7), dm = m.dmenu || {}, tDate = td(), F = [['b', t('breakfast')], ['l', t('lunch')], ['d', t('dinner')]].filter(function(f) { return sl.indexOf(f[0]) >= 0; });
+  return '<div class="tw"><table><tr><th>' + esc(t('dateCol')) + '</th><th>' + esc(t('dayCol')) + '</th>' + F.map(function(f) { return '<th>' + esc(f[1]) + '</th>'; }).join('') + '</tr>' +
+  monthDates(ym).map(function(d) {
+    var r = dm[d] || {};
+    return '<tr' + (d === tDate ? ' class="today"' : '') + '><td><b>' + fd(d).slice(0, 6) + '</b></td><td>' + wk(d) + '</td>' + F.map(function(f) {
+      return '<td>' + (edit ? '<input value="' + esc(r[f[0]]) + '" onchange="dmUpd(\'' + esc(d) + '\',\'' + f[0] + '\',this.value)" aria-label="' + esc(f[1]) + ' - ' + esc(d) + '">' : (esc(r[f[0]]) || '\u2014')) + '</td>';
+    }).join('') + '</tr>';
+  }).join('') + '</table></div>';
+}
+
+async function pdfMenu() {
+  if (!window.jspdf || !window.jspdf.jsPDF) return err(t('errNoPdfLib'));
+  var m = M(); if (!m) return;
+  var sl = getSlots(), ym = S.mm || td().slice(0, 7), dm = m.dmenu || {};
+  var F = [['b', 'Breakfast'], ['l', 'Lunch'], ['d', 'Dinner']].filter(function(f) { return sl.indexOf(f[0]) >= 0; });
+  var doc = new window.jspdf.jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
+  doc.setFontSize(16); doc.text('Monthly Menu - ' + new Date(+ym.slice(0, 4), +ym.slice(5, 7) - 1, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }), 40, 42);
+  doc.setFontSize(10); doc.text(String(m.name || '') + '  |  Mess ID: ' + String(m.id || ''), 40, 60);
+  doc.autoTable({
+    startY: 74,
+    theme: 'grid',
+    head: [['Date', 'Day'].concat(F.map(function(f) { return f[1]; }))],
+    body: monthDates(ym).map(function(d) { var r = dm[d] || {}; return [fd(d).slice(0, 6), wk(d)].concat(F.map(function(f) { return r[f[0]] || '-'; })); }),
+    styles: { fontSize: 9, cellPadding: 4 },
+    headStyles: { fillColor: [15, 92, 99], textColor: 255 },
+    columnStyles: { 0: { fontStyle: 'bold', cellWidth: 50 } },
+    didParseCell: function(h) {
+      if (h.section === 'body' && h.row.index === (+td().slice(8, 10) - 1) && td().slice(0, 7) === ym) h.cell.styles.fillColor = [252, 238, 200];
+    }
+  });
+  await savePdfDoc(doc, 'menu-' + String(m.id || 'mess').replace(/[^A-Za-z0-9_-]/g, '') + '-' + ym + '.pdf');
+}
+
+function tMenu() {
+  return '<div class="box" style="padding:12px 16px">' + slotSelectorHtml().replace('margin-top:12px;padding-top:12px;border-top:1px solid var(--line);', '') + '</div>' + menuBar() + menuTable(true);
+}
+
+function tNotes() {
+  var m = M(); if (!m) return '';
+  var ns = Array.isArray(m.notes) ? m.notes : [];
+  return '<div class="row" style="margin-bottom:12px"><button onclick="addNote()">' + esc(t('newNoteBtn')) + '</button><span style="color:var(--mute)">' + esc(t('notesAutoHint')) + '</span></div>' +
+  (ns.length ? ns.map(function(x, i) { return '<div class="box"><textarea aria-label="' + esc(t('noteAria')) + '" oninput="noteUpd(' + i + ',this.value)">' + esc(x.x) + '</textarea><div style="margin-top:8px"><button class="bad sm" onclick="delNote(' + i + ')">' + esc(t('delNoteBtn')) + '</button></div></div>'; }).join('') : '<p>' + esc(t('noNotesYet')) + '</p>');
+}
+
+var V = {
+  login: function() {
+    return '<div class="panel"><div class="panel-top"><h1>' + esc(t('welcomeTitle')) + '</h1>' + langBtnHtml() + '</div><p>' + esc(t('welcomeSub')) + '</p><label for="mid">' + esc(t('messId')) + '</label><input id="mid" placeholder="' + esc(t('jmidPh')) + '" autocomplete="off"><label for="uid">' + esc(t('email')) + '</label><input id="uid" type="email" placeholder="' + esc(t('emailPh')) + '" autocomplete="email"><label for="pw">' + esc(t('password')) + '</label><input id="pw" type="password" autocomplete="current-password"><div class="err" role="alert">' + esc(S.err) + '</div><button class="full" onclick="login()">' + esc(t('enter')) + '</button><div class="row" style="margin-top:10px"><button class="ghost" style="flex:1" onclick="go(\'create\')">' + esc(t('createMess')) + '</button></div><div class="hint">' + t('loginHint') + '</div></div>';
+  },
+  verify_email: function() {
+    if (!S.verify) return V.login();
+    var m = DB[S.verify.mid];
+    var messLabel = m ? m.name : S.verify.mid;
+    var cfg = getEmailJsCfg();
+    var configured = hasEmailJsCfg(cfg);
+    var statusBox = configured
+      ? '<div class="hint" style="margin-top:10px">' + (S.sendingCode ? '\u23f3 ' + esc(t('ejsSendingStatus', { email: S.verify.email })) : (S.verify.sent ? '\u2709\ufe0f ' + esc(t('ejsSentStatus', { email: S.verify.email })) : '\ud83d\udce7 ' + esc(t('ejsReadyStatus', { email: S.verify.email })))) + '</div>'
+      : '<div class="lock-banner" style="margin:12px 0"><div style="font-weight:700;color:var(--bad)">' + esc(t('ejsNotConfiguredTitle')) + '</div><p style="margin:4px 0 10px;color:var(--ink);font-size:14px">' + esc(t('ejsNotConfiguredBody')) + '</p><button type="button" class="sm" onclick="S.ejsOpen=true;S.err=\'\';render()">' + esc(t('ejsConfigureBtn')) + '</button></div>';
+    return '<div class="panel" style="max-width:500px"><div class="panel-top"><h1>' + esc(t('verifyTitle')) + '</h1>' + langBtnHtml() + '</div>' +
+    '<p>' + t('verifySub', { email: esc(S.verify.email), mess: esc(messLabel) }) + '</p>' +
+    statusBox +
+    '<label for="vcode">' + esc(t('verifyCodeLbl')) + '</label><input id="vcode" maxlength="6" inputmode="numeric" placeholder="' + esc(t('verifyCodePh')) + '" autocomplete="one-time-code">' +
+    '<div class="err" role="alert">' + esc(S.err) + '</div>' +
+    '<button class="full" ' + (S.sendingCode ? 'disabled ' : '') + 'onclick="confirmEmailVerification()">' + esc(t('verifyConfirmBtn')) + '</button>' +
+    '<div class="row" style="margin-top:10px"><button type="button" class="ghost" style="flex:1" ' + (S.sendingCode ? 'disabled ' : '') + 'onclick="resendVerifyCode()">' + esc(S.sendingCode ? t('ejsSendingShort') : (configured ? t('verifyResendBtn') : t('ejsSendCodeBtn'))) + '</button><button type="button" class="ghost" style="flex:1" onclick="S.ejsOpen=true;S.err=\'\';render()">' + esc(t('ejsSettingsBtn')) + '</button><button type="button" class="ghost" onclick="go(\'login\')">' + esc(t('goBack')) + '</button></div></div>';
+  },
+  blocked: function() {
+    var m = M(), u = me();
+    return '<div class="panel" style="max-width:520px"><div class="panel-top"><div class="me" style="margin-bottom:0;flex:1;min-width:0">' + avt(u || { name: 'User' }, 'av') + '<div><span class="lock-badge">\u26d4 ' + esc(t('blockedBadge')) + '</span><h1 style="margin:6px 0 4px">' + esc(u ? u.name : 'Account') + '</h1><p style="margin:0">' + esc(t('email')) + ': <b>' + esc(u && u.email ? u.email : (S.email || '')) + '</b></p></div></div>' + langBtnHtml() + '</div>' +
+    '<div class="lock-banner"><h2 style="margin:0 0 6px;color:var(--bad)">' + esc(t('blockedTitle')) + '</h2><p style="color:var(--ink);margin:0">' + t('blockedBody', { mess: esc(m ? m.name : 'this mess') }) + '</p></div>' +
+    '<button class="full" onclick="logout()">' + esc(t('logout')) + '</button></div>';
+  },
+  pending_lock: function() {
+    var m = S.pend && DB[S.pend.mid];
+    var req = m && Array.isArray(m.requests) ? m.requests.filter(function(r) {
+      return r && (r.uid === S.pend.uid || (S.pend.email && normEmail(r.email) === normEmail(S.pend.email)));
+    })[0] : null;
+    if (!m || !req) {
+      return '<div class="panel"><div class="panel-top"><h1>' + esc(t('statusUpdated')) + '</h1>' + langBtnHtml() + '</div><p>' + esc(t('statusUpdatedBody')) + '</p><div class="err" role="alert">' + esc(S.err) + '</div><button class="full" onclick="refreshPending()">' + esc(t('continueBtn')) + '</button><button class="ghost full" onclick="logout()">' + esc(t('backToLogin')) + '</button></div>';
+    }
+    return '<div class="panel" style="max-width:540px"><div class="panel-top"><div class="me" style="margin-bottom:0;flex:1;min-width:0">' + avt(req, 'av') + '<div><div class="row" style="gap:6px"><span class="lock-badge">\ud83d\udd12 ' + esc(t('pendingBadge')) + '</span><span class="chip okc">\u2713 ' + esc(t('emailVerifiedBadge')) + '</span></div><h1 style="margin:6px 0 4px">' + esc(req.name) + '</h1><p style="margin:0">' + esc(t('email')) + ': <b>' + esc(req.email || (req.uid + '@mess.local')) + '</b></p></div></div>' + langBtnHtml() + '</div>' +
+    '<div class="lock-banner"><h2 style="margin:0 0 6px;color:var(--bad)">' + esc(t('pendingTitle')) + '</h2><p style="color:var(--ink);margin:0">' + esc(t('pendingBody')) + '</p></div>' +
+    '<div class="inner" style="margin-bottom:14px"><div><b>' + esc(t('lblMessName')) + '</b> ' + esc(m.name) + '</div><div><b>' + esc(t('lblMessId')) + '</b> ' + esc(m.id) + '</div><div><b>' + esc(t('email')) + ':</b> ' + esc(req.email || (req.uid + '@mess.local')) + '</div><div><b>' + esc(t('lblUniqueId')) + '</b> ' + esc(req.uid) + '</div><div><b>' + esc(t('lblReqDate')) + '</b> ' + fd(req.d) + '</div>' +
+    '<label for="pname" style="margin-top:10px">' + esc(t('profileNameLbl')) + '</label><div class="row"><input id="pname" value="' + esc(req.name) + '"><button type="button" class="ghost sm" onclick="updatePendingName()">' + esc(t('saveNameBtn')) + '</button></div></div>' +
+    '<div class="err" role="alert">' + esc(S.err) + '</div>' +
+    '<div class="row"><button style="flex:1" onclick="refreshPending()">\u27f3 ' + esc(t('refreshStatus')) + '</button><button class="ghost" onclick="logout()">' + esc(t('logout')) + '</button></div></div>';
+  },
+  activate: function() {
+    var m = S.pend && DB[S.pend.mid];
+    var mem = m && Array.isArray(m.members) ? m.members.filter(function(x) {
+      return x && (x.uid === S.pend.uid || (S.pend.email && normEmail(x.email) === normEmail(S.pend.email)));
+    })[0] : null;
+    if (!mem) { clearPending(); return '<div class="panel"><div class="panel-top"><h1>' + esc(t('accNotReady')) + '</h1>' + langBtnHtml() + '</div><p>' + esc(t('loginAgain')) + '</p><button class="full" onclick="go(\'login\')">' + esc(t('backToLogin')) + '</button></div>'; }
+    return '<div class="panel"><div class="panel-top"><h1>' + esc(t('activateTitle')) + '</h1>' + langBtnHtml() + '</div><p>' + esc(t('activateSub')) + '</p><div class="perm-box"><div><b>' + esc(t('lblMessName')) + '</b> ' + esc(m.name) + ' (' + esc(t('messId')) + ': <b>' + esc(m.id) + '</b>)</div><div><b>' + esc(t('lblMember')) + '</b> ' + esc(mem.name) + ' \u00b7 ' + esc(t('lblRoom')) + ' <b>' + esc(mem.room) + '</b></div><div><b>' + esc(t('email')) + ':</b> ' + esc(mem.email || (mem.uid + '@mess.local')) + '</div><div style="margin-top:6px;font-size:13px;color:var(--mute)">\ud83d\udd12 ' + esc(t('pwPrivacy')) + '</div></div><label for="p1">' + esc(t('newPw')) + '</label><input id="p1" type="password" autocomplete="new-password"><label for="p2">' + esc(t('confirmPw')) + '</label><input id="p2" type="password" autocomplete="new-password"><div class="err" role="alert">' + esc(S.err) + '</div><button class="full" onclick="activate()">' + esc(t('grantActivate')) + '</button><button class="ghost full" onclick="logout()">' + esc(t('goBack')) + '</button></div>';
+  },
+  create: function() {
+    return '<div class="panel"><div class="panel-top"><h1>' + esc(t('createTitle')) + '</h1>' + langBtnHtml() + '</div><p>' + esc(t('createSub')) + '</p><label for="mname">' + esc(t('yourName')) + '</label><input id="mname"><label for="memail">' + esc(t('yourEmail')) + '</label><input id="memail" type="email" placeholder="' + esc(t('emailPh')) + '" autocomplete="email"><label for="mn">' + esc(t('messName')) + '</label><input id="mn"><label for="mi">' + esc(t('chooseMessId')) + '</label><input id="mi" autocomplete="off"><label for="mp">' + esc(t('ownPw')) + '</label><input id="mp" type="password"><div class="err" role="alert">' + esc(S.err) + '</div><label for="ma">' + esc(t('adminPwField')) + '</label><input id="ma" type="password" autocomplete="off"><button class="full" onclick="create()">' + esc(t('createMessBtn')) + '</button><button class="ghost full" onclick="go(\'login\')">' + esc(t('goBack')) + '</button></div>';
+  },
+  dash: function() {
+    var m = M();
+    if (!m || !Array.isArray(m.members)) return V.login();
+    var c = calc(), r = c.rows.filter(function(x) { return x && x.u && x.u.uid === S.uid; })[0], u = r ? r.u : me();
+    if (!u) { return head() + '<div class="panel"><p>' + esc(t('loginAgain')) + '</p><button class="full" onclick="logout()">' + esc(t('backToLogin')) + '</button></div>'; }
+    var rowData = r || { dep: 0, act: 0, days: 0 };
+    var memIdx = m.members.indexOf(u);
+    return head() +
+    '<div class="me"><div class="av-col">' + avt(u, 'av') +
+    '<span class="kb"><button class="ghost ic" aria-label="' + esc(t('more')) + '" aria-haspopup="menu" aria-expanded="' + (S.menuOpen ? 'true' : 'false') + '" title="' + esc(t('more')) + '" onclick="event.stopPropagation();S.menuOpen=!S.menuOpen;render()">' +
+    '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>' +
+    '</button>' + (S.menuOpen ? '<div class="kmenu" role="menu"><button role="menuitem" onclick="go(\'members\')">' + esc(t('otherMembersMeals')) + '</button><button role="menuitem" onclick="go(\'menu\')">' + esc(t('menuList')) + '</button><button role="menuitem" onclick="go(\'bajar\')">' + esc(t('bajarList')) + '</button></div>' : '') + '</span>' +
+    '</div><div><h1>' + dn(u) + '</h1><p style="margin:0 0 8px">' + esc(t('email')) + ': ' + esc(u.email || (u.uid + '@mess.local')) + (u.room && u.room !== '-' ? ' \u00b7 ' + esc(t('roomPrefix')) + ': ' + esc(u.room) : '') + '</p>' + (memIdx >= 0 ? '<button class="ghost sm" onclick="document.getElementById(\'myph\').click()">' + esc(t('changePhoto')) + '</button><input type="file" id="myph" accept="image/*" hidden onchange="photo(' + memIdx + ',this)">' : '') + '</div></div>' +
+    '<div class="tickets"><div class="t"><span>' + esc(t('totalDeposited')) + '</span><b>' + mon(rowData.dep) + '</b></div><div class="t"><span>' + esc(t('totalMeals')) + '</span><b>' + n(rowData.act) + '</b></div><div class="t"><span>' + esc(t('activeMeals')) + '</span><b>' + n(rowData.days) + ' ' + esc(t('mealsUnit')) + '</b></div></div>';
+  },
+  messages: function() {
+    var m = M(), u = me();
+    if (!m || !u) return V.login();
+    var membersArr = Array.isArray(m.members) ? m.members : [];
+    var all = (Array.isArray(m.msgs) ? m.msgs : []).slice().reverse();
+    try { localStorage.setItem(seenKey(), String(Date.now())); } catch (e) {}
+    var comp = u.nomsg
+      ? '<div class="box"><p style="margin:0">' + esc(t('msgBlockedUser')) + '</p></div>'
+      : '<div class="box"><textarea id="mt" rows="2" maxlength="500" placeholder="' + esc(t('writeMsgPh')) + '" aria-label="' + esc(t('messages')) + '">' + esc(S.mdraft || '') + '</textarea><div class="row" style="justify-content:space-between;margin-top:8px"><span style="font-size:13px;color:var(--mute)">' + esc(t('msgHint')) + '</span><button class="sm" onclick="postMsg()">' + esc(t('sendBtn')) + '</button></div><div class="err" role="alert" style="min-height:0;margin-top:6px">' + esc(S.err) + '</div></div>';
+    return head() + '<h2 style="margin-top:0">' + esc(t('messages')) + '</h2>' +
+    '<div class="row" style="gap:8px;margin-bottom:14px">' + membersArr.map(function(x) { return '<span class="pp">' + avt(x, 'av') + esc(x.name) + (x.admin ? ' ' + esc(t('adminBadge')) : '') + '</span>'; }).join('') + '</div>' +
+    comp + '<div class="box">' + (all.length ? all.map(function(x) { return msgItem(x, false); }).join('') : '<p style="margin:0">' + esc(t('noMsgs')) + '</p>') + '</div>';
+  },
+  members: function() {
+    var m = M(); if (!m) return V.login();
+    var rs = calc().rows, mx = Math.max.apply(null, rs.map(function(r) { return r.act; }).concat(1));
+    return head() + userHistoryMatrix() + '<h2 style="margin-top:0">' + esc(t('everyonesMeals')) + '</h2>' + rs.map(function(r) {
+      return '<div class="mem">' + avt(r.u, 'av s') + '<div class="nm"><b>' + dn(r.u) + '</b>' + (r.u.uid === S.uid ? ' <span class="tag">' + esc(t('youTag')) + '</span>' : '') + '<div class="meter"><i style="width:' + Math.round(r.act / mx * 100) + '%"></i></div></div><div><b style="font-size:24px">' + n(r.act) + '</b> <span style="color:var(--mute)">' + esc(t('mealsUnit')) + '</span></div></div>';
+    }).join('');
+  },
+  menu: function() {
+    if (!M()) return V.login();
+    return head() + '<h2 style="margin-top:0">' + esc(t('dailyMenu')) + '</h2>' + menuBar() + menuTable(false);
+  },
+  bajar: function() {
+    var m = M(); if (!m) return V.login();
+    var membersArr = Array.isArray(m.members) ? m.members : [];
+    var bajarArr = Array.isArray(m.bajar) ? m.bajar : [];
+    var ym = S.bm || td().slice(0, 7);
+    var list = bajarArr.filter(function(b) { return b && String(b.d).slice(0, 7) === ym; }).sort(function(a, b) { return b.d < a.d ? -1 : b.d > a.d ? 1 : 0; });
+    return head() + '<h2 style="margin-top:0">' + esc(t('bajarList')) + '</h2><p>' + esc(t('bajarViewSub')) + '</p>' +
+    '<div class="box" style="padding:12px 16px"><div class="row"><label for="bm" style="margin:0">' + esc(t('monthLabel')) + '</label><input id="bm" type="month" value="' + esc(ym) + '" onchange="S.bm=this.value||td().slice(0,7);render()" style="width:auto"><button class="ghost sm" onclick="S.bm=td().slice(0,7);render()">' + esc(t('thisMonth')) + '</button></div></div>' +
+    '<div class="tw"><table><tr><th>' + esc(t('dateCol')) + '</th><th>' + esc(t('boughtByCol')) + '</th><th>' + esc(t('itemsCol')) + '</th><th style="text-align:right">' + esc(t('totalCol')) + '</th></tr>' +
+    (list.length ? list.map(function(b) {
+      var u = membersArr.filter(function(x) { return x && x.uid === b.by; })[0];
+      var bLines = Array.isArray(b.lines) ? b.lines : [];
+      return '<tr><td><b>' + fd(b.d) + '</b></td><td>' + (u ? dn(u) : '\u2014') + '</td><td>' + bLines.map(function(l) { return esc(itemLabel(l.n)) + ' ' + mon(l.a); }).join(', ') + '</td><td class="ok" style="text-align:right"><b>' + mon2(bLines.reduce(function(tSum, l) { return tSum + (Number(l && l.a) || 0); }, 0)) + '</b></td></tr>';
+    }).join('') : '<tr><td colspan="4">' + esc(t('noBajarMonth')) + '</td></tr>') + '</table></div>';
+  },
+  admin: function() {
+    var m = M(); if (!m) return V.login();
+    if (!S.admin) return head() + '<div class="panel"><h2 style="margin-top:0">' + esc(t('adminMode')) + '</h2><p>' + (m.ap ? esc(t('adminPwPrompt')) : esc(t('noAdminPwSet'))) + '</p><label for="ag">' + esc(t('adminPwField')) + '</label><input id="ag" type="password" autocomplete="off"><div class="err" role="alert">' + esc(S.err) + '</div><button class="full" onclick="adminEnter()">' + esc(t('enterAdminMode')) + '</button></div>';
+    var T = [['members', t('tabMembers')], ['history', t('tabHistory')], ['bajar', t('tabBajar')], ['audit', t('tabAudit')], ['menu', t('tabMenu')], ['msgs', t('tabMsgs')], ['notes', t('tabNotes')]];
+    var tabMap = { members: tMembers, history: tHistory, bajar: tBajar, audit: tAudit, menu: tMenu, msgs: tMsgs, notes: tNotes };
+    var activeTabFn = tabMap[S.tab] || tMembers;
+    return head() + '<div class="row" style="margin-bottom:14px"><button class="bad" onclick="resetAsk()">' + esc(S.confirm ? t('resetConfirm') : t('resetData')) + '</button><button class="ghost" onclick="pwAsk()">' + esc(S.pw ? t('savePw') : t('changeAdminPw')) + '</button>' + (S.pw ? '<input id="np" placeholder="' + esc(t('newPwPh')) + '" style="max-width:220px">' : '') + '<button style="margin-left:auto" onclick="S.admin=false;go(\'dash\')">' + esc(t('userMode')) + '</button></div>' +
+    '<div class="err" role="alert">' + esc(S.err) + '</div><div class="tabs" role="tablist">' + T.map(function(tItem) { return '<button role="tab" class="' + (S.tab === tItem[0] ? 'on' : '') + '" onclick="setTab(\'' + tItem[0] + '\')">' + esc(tItem[1]) + '</button>'; }).join('') + '</div>' +
+    activeTabFn();
+  }
+};
+
+function fd(d) {
+  if (!d) return '\u2014';
+  var a = String(d).split('-');
+  var loc = LANG === 'bn' ? 'bn-BD' : 'en-US';
+  return new Date(Number(a[0]) || 2026, (Number(a[1]) || 1) - 1, Number(a[2]) || 1).toLocaleDateString(loc, { day: '2-digit', month: 'short', year: 'numeric' });
+}
+function openDep(u) {
+  var m = M(); if (!m || !Array.isArray(m.members)) return;
+  var mem = m.members.filter(function(x) { return x && x.uid === u; })[0];
+  if (!mem) return;
+  if (mem.blocked) return err(t('errIdBlocked'));
+  if (!mem.h) return err(t('errLockedPerm', { name: mem.name }));
+  S.depm = u; S.err = ''; render();
+}
+function closeDep() { S.depm = null; S.err = ''; render(); }
+function addDepM() {
+  var m = M(); if (!m || !Array.isArray(m.members)) return;
+  var u = m.members.filter(function(x) { return x && x.uid === S.depm; })[0];
+  var mdaEl = document.getElementById('mda'), mddEl = document.getElementById('mdd');
+  var a = mdaEl ? Number(mdaEl.value) : 0, d = (mddEl && mddEl.value) || td();
+  if (!u) return;
+  if (u.blocked) return err(t('errIdBlocked'));
+  if (!u.h) return err(t('errLockedMemPerm'));
+  if (!(a > 0)) { S.err = t('errDepAmount'); return render(); }
+  u.dep = Array.isArray(u.dep) ? u.dep : [];
+  u.dep.push({ id: nid(), d: d, a: a }); save(); S.err = ''; render();
+}
+
+function depModal() {
+  var m = M(); if (!m || !Array.isArray(m.members)) return '';
+  var u = S.depm && m.members.filter(function(x) { return x && x.uid === S.depm; })[0]; if (!u) return '';
+  var depArr = Array.isArray(u.dep) ? u.dep : [];
+  var tot = depArr.reduce(function(s, x) { return s + (Number(x && x.a) || 0); }, 0), rows = depArr.slice().sort(function(a, b) { return b.d < a.d ? -1 : 1; });
+  return '<div class="ov" onclick="if(event.target===this)closeDep()"><div class="dlg" role="dialog" aria-modal="true" aria-label="' + esc(t('depositsBtn')) + '"><div class="mhead"><h2 style="margin:0">' + esc(t('depModalTitle', { name: u.name })) + '</h2><button class="ghost sm" onclick="closeDep()" aria-label="' + esc(t('closeBtn')) + '">\u2715</button></div>' +
+  '<p style="margin:14px 0 6px;font-weight:600">' + esc(t('depHistoryLbl')) + '</p><div class="tw" style="margin:0 0 14px"><table style="min-width:0">' +
+  rows.map(function(x) { return '<tr><td><b>' + fd(x.d) + '</b></td><td class="ok" style="text-align:right">' + mon(x.a) + '</td><td style="width:40px"><button class="bad sm" onclick="delDep(\'' + esc(u.uid) + '\',\'' + esc(x.id) + '\')" aria-label="' + esc(t('deleteBtn')) + '">\ud83d\uddd1</button></td></tr>'; }).join('') +
+  '<tr><td><b>' + esc(t('totalDepRow')) + '</b></td><td class="ok" style="text-align:right"><b>' + mon(tot) + '</b></td><td></td></tr></table></div>' +
+  '<div class="box" style="border-style:dashed"><p style="margin:0 0 8px;font-weight:600">' + esc(t('addDepBoxTitle')) + '</p><div class="row"><div style="flex:1;min-width:130px"><label for="mdd" style="margin-top:0">' + esc(t('dateLbl')) + '</label><input id="mdd" type="date" value="' + esc(td()) + '"></div><div style="flex:1;min-width:130px"><label for="mda" style="margin-top:0">' + esc(t('amountTkLbl')) + '</label><input id="mda" type="number" min="1" step="100"></div></div><div class="err" role="alert">' + esc(S.err) + '</div><button class="full" style="margin-top:6px" onclick="addDepM()">' + esc(t('addDepBtn')) + '</button></div>' +
+  '<div style="text-align:right"><button class="ghost" onclick="closeDep()">' + esc(t('closeBtn')) + '</button></div></div></div>';
+}
+
+function emailJsModal() {
+  if (!S.ejsOpen) return '';
+  var cfg = getEmailJsCfg();
+  return '<div class="ov" onclick="if(event.target===this){S.ejsOpen=false;S.err=\'\';render()}"><div class="dlg" style="max-width:480px" role="dialog" aria-modal="true" aria-label="' + esc(t('ejsModalTitle')) + '"><div class="mhead"><h2 style="margin:0">' + esc(t('ejsModalTitle')) + '</h2><button type="button" class="ghost sm" onclick="S.ejsOpen=false;S.err=\'\';render()" aria-label="' + esc(t('closeBtn')) + '">\u2715</button></div>' +
+  '<p style="margin:10px 0 12px;font-size:14px">' + esc(t('ejsModalSub')) + '</p>' +
+  '<label for="ejs_pk" style="margin-top:6px">' + esc(t('ejsPublicKeyLbl')) + '</label><input id="ejs_pk" value="' + esc(cfg.publicKey) + '" placeholder="e.g. user_abc123XYZ" autocomplete="off">' +
+  '<label for="ejs_sv">' + esc(t('ejsServiceIdLbl')) + '</label><input id="ejs_sv" value="' + esc(cfg.serviceId) + '" placeholder="e.g. service_gmail123" autocomplete="off">' +
+  '<label for="ejs_tp">' + esc(t('ejsTemplateIdLbl')) + '</label><input id="ejs_tp" value="' + esc(cfg.templateId) + '" placeholder="e.g. template_verify123" autocomplete="off">' +
+  '<div class="hint" style="margin-top:12px"><b>' + esc(t('ejsVarsHeading')) + '</b><br><code>{{to_email}}</code>, <code>{{code}}</code>, <code>{{mess_name}}</code><br><span style="font-size:12.5px">' + esc(t('ejsVarsNote')) + '</span></div>' +
+  '<div class="err" role="alert">' + esc(S.err) + '</div>' +
+  '<div class="row" style="margin-top:12px"><button type="button" style="flex:1" onclick="saveEmailJsCfg()">' + esc(t('ejsSaveBtn')) + '</button>' + (hasEmailJsCfg(cfg) ? '<button type="button" class="bad sm" onclick="clearEmailJsCfg()">' + esc(t('ejsClearBtn')) + '</button>' : '') + '<button type="button" class="ghost" onclick="S.ejsOpen=false;S.err=\'\';render()">' + esc(t('closeBtn')) + '</button></div></div></div>';
+}
+
+try {
+  document.addEventListener('click', function(e) {
+    try {
+      if (S.menuOpen && !(e.target && e.target.closest && e.target.closest('.kb'))) {
+        S.menuOpen = false;
+        render();
+      }
+    } catch (errClick) {}
+  });
+  document.addEventListener('keydown', function(e) {
+    try {
+      if (e && e.key === 'Escape') {
+        if (S.menuOpen) { S.menuOpen = false; render(); }
+        if (S.depm) closeDep();
+        if (S.loginsOpen) { S.loginsOpen = false; render(); }
+        if (S.ejsOpen) { S.ejsOpen = false; S.err = ''; render(); }
+      }
+    } catch (errKey) {}
+  });
+} catch (errBind) {}
+
+function showFallbackError(errObj) {
+  try {
+    var msg = (errObj && (errObj.message || String(errObj))) || 'Unexpected application error';
+    var el = document.getElementById('app');
+    if (el) {
+      el.innerHTML = '<div class="panel" style="max-width:520px"><span class="lock-badge">\u26a0\ufe0f Fallback Recovery</span><h1 style="margin-top:8px">' + esc(t('title')) + '</h1><div class="lock-banner"><p style="margin:0;color:var(--ink)">' + esc(msg) + '</p></div><button class="full" onclick="S.screen=\'login\';S.err=\'\';S.menuOpen=false;S.ejsOpen=false;S.depm=null;render()">' + esc(t('backToLogin')) + '</button></div>';
+    }
+  } catch (e) {}
+}
+
+function render() {
+  try {
+    if (isPending() && ['dash', 'members', 'menu', 'bajar', 'messages', 'admin'].indexOf(S.screen) >= 0) { S.screen = 'pending_lock'; }
+    if (isBlockedUser() && ['dash', 'members', 'menu', 'bajar', 'messages', 'admin'].indexOf(S.screen) >= 0) { S.screen = 'blocked'; }
+    var viewFn = V[S.screen] || V.login;
+    var y = window.scrollY || 0;
+    var appEl = document.getElementById('app');
+    if (appEl) {
+      var modalHtml = '';
+      if (S.admin && S.screen === 'admin') modalHtml += depModal();
+      if (S.ejsOpen) modalHtml += emailJsModal();
+      modalHtml += loginsModal();
+      appEl.innerHTML = viewFn() + modalHtml;
+    }
+    window.scrollTo(0, S.top ? 0 : y);
+    S.top = false;
+  } catch (e) {
+    showFallbackError(e);
+  }
+}
+
+try {
+  boot();
+} catch (e) {
+  showFallbackError(e);
+}
+</script>
+<script>
+/* Look-and-feel helper for the tab bar only (no app logic is touched):
+   1) keeps the selected tab in view after the page redraws,
+   2) lets a mouse drag the tab bar left/right like a finger swipe. */
+(function () {
+  var app = document.getElementById('app');
+  function centerActive() {
+    try {
+      var tabs = app && app.querySelector('.tabs');
+      var on = tabs && tabs.querySelector('button.on');
+      if (!tabs || !on) return;
+      tabs.scrollLeft = on.offsetLeft - (tabs.clientWidth - on.offsetWidth) / 2;
+    } catch (e) {}
+  }
+  try { if (app) { new MutationObserver(centerActive).observe(app, { childList: true }); } } catch (e) {}
+  centerActive();
+
+  var drag = null, moved = false;
+  document.addEventListener('pointerdown', function (e) {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    var t = e.target && e.target.closest && e.target.closest('.tabs');
+    if (!t) return;
+    drag = { el: t, x: e.clientX, left: t.scrollLeft }; moved = false;
+  });
+  document.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    var dx = e.clientX - drag.x;
+    if (!moved && Math.abs(dx) > 5) { moved = true; drag.el.classList.add('dragging'); }
+    if (moved) drag.el.scrollLeft = drag.left - dx;
+  });
+  function end() { if (drag) { drag.el.classList.remove('dragging'); drag = null; } }
+  document.addEventListener('pointerup', end);
+  document.addEventListener('pointercancel', end);
+  document.addEventListener('click', function (e) {
+    if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; }
+  }, true);
+})();
+</script>
+<script src="config.js"></script>
+<script src="sync.js"></script>
+</body>
+</html>
