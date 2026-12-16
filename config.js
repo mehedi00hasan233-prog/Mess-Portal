@@ -12,5 +12,11 @@
 window.MESS_CONFIG = {
   supabaseUrl: 'https://ybghshqxohvmpkacungw.supabase.co',
   supabaseKey: 'sb_publishable_4Vww_FDfKyg7p5AuHAXioA_uVP-KYyM',
-  pollSeconds: 4          // how often each phone checks for updates
+   pollSeconds: 4,
+
+  emailjs: {
+    publicKey:  'তোমার_public_key',
+    serviceId:  'service_xxxxxxx',
+    templateId: 'template_xxxxxxx'
+  }        // how often each phone checks for updates
 };
